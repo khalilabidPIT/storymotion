@@ -109,7 +109,10 @@ the draft and publish path gives FR-005, FR-014 and FR-015 almost for free.
 2. **Plan.** With visible layouts, `buildPlanPrompt` lists them instead of the ten generic ones:
    id, name, purpose and kinds, with roles ("opening → a layout of kind opening", "chapter start
    → chapter", "closing → closing") and "never the same layout twice in a row unless nothing
-   else fits". `parsePlan` checks each `layout` against the ids:
+   else fits". `parsePlan` checks each `layout` against the ids (amended 2026-12-07: a chapter
+   start is a divider only when the slide is light, at most 16 words once labels like "Headline:"
+   are dropped, and a closing layout with no text area only takes a light last slide; otherwise
+   the slide is content, and the planner's cover, divider or back cover for it is replaced):
    - an unknown id goes to the first visible layout whose kinds fit the slide's role;
    - with nothing fitting, the slide falls back to the generic "list" (FR-007, warned at publish,
      FR-005 scenario 5).

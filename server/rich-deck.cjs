@@ -905,8 +905,9 @@ LAYOUTS OF THE COMPANY TEMPLATE (pick one per slide by its id; no other layouts 
 ${layouts.map((l) => `- id: ${l.id} | ${l.name}${l.purpose ? ` — ${l.purpose}` : ""}${l.kinds && l.kinds.length ? ` [${l.kinds.join(", ")}]` : ""}`).join("\n")}
 
 Layout rules:
-- The first slide uses a layout of kind "opening"; the last slide one of kind "closing" (when the template has them).
-- The first slide of each new chapter uses a layout of kind "chapter" when the template has one.
+- The first slide uses a layout of kind "opening" (when the template has one).
+- The last slide uses a layout of kind "closing" only when that layout has room for everything the slide says; a call to action with details (an address, steps, a contact) goes on a statement or text layout instead.
+- A layout of kind "chapter" is a section divider: it shows a section title and nothing else. Use one only for a slide that is just that (a headline and at most a short line), never for a slide with content of its own. A chapter does not have to start with a divider.
 - Every other slide uses the layout whose purpose and kinds fit its content best (agenda, statement, text, comparison, figures, timeline, people).
 - Never the same layout on two slides in a row, unless no other layout fits.
 `;
@@ -1370,6 +1371,8 @@ function extractJson(text) {
  * is not in the library goes to the first layout fitting the slide's role (opening, chapter start,
  * closing, else ordinary content); the same layout twice in a row is swapped for the next one
  * fitting the second slide's role when there is one; with nothing visible, the generic "list".
+ * A chapter start is a divider only when the slide is light, and a closing layout without a text
+ * area only takes a light last slide (see lightSlide below); otherwise the slide is content.
  */
 const CONTENT_ROLE_KINDS = ["text", "comparison", "figures", "statement", "timeline", "agenda", "people"];
 
@@ -1397,6 +1400,30 @@ function storyLayouts(library) {
   return usable.length ? usable : library;
 }
 
+/**
+ * Layout fix (2026-12-07): a section divider (a number and a title) and a back cover (a title and
+ * decorations) have no room for a slide's body. Every change of chapter label used to put the
+ * slide on a divider, and the last slide on any closing layout, so real content (a problem
+ * statement, a call to action with a mailbox) was squeezed into a title or lost. Those layouts now
+ * go only to "light" slides: a headline and at most a short line.
+ */
+const LIGHT_WORDS = 16;
+const CONTENT_LABEL = /(^|[.;:!?\n]\s*)(?:headline|sub-?line|subtitle|title|lead|kicker|eyebrow|big|note|footer)\s*:/gi;
+/** Whether a planned slide says little enough for a divider or a text-less closing. */
+function lightSlide(slide) {
+  const text = String((slide && (slide.content || slide.brief || slide.title)) || "")
+    .replace(CONTENT_LABEL, "$1 ")
+    .replace(/\*/g, "");
+  const words = text.match(/[\p{L}\p{N}][\p{L}\p{N}'’@.\-]*/gu) || [];
+  return words.length <= LIGHT_WORDS;
+}
+/** Whether a layout has an area for body text or a figure (unknown arrangement: assume it does). */
+function bodyRoom(layout) {
+  const areas = layout && layout.areas;
+  if (!Array.isArray(areas) || !areas.length) return true;
+  return areas.some((a) => a && (a.kind === "text" || a.kind === "figure"));
+}
+
 /** `allowed`: the layouts the AI may pick; a person's pick may be any visible one of `layouts`. */
 function assignLayouts(slides, layouts, allowed = layouts) {
   const all = layouts.filter((l) => l && l.visible !== false && l.id);
@@ -1404,11 +1431,29 @@ function assignLayouts(slides, layouts, allowed = layouts) {
   const visible = all.filter((l) => allowedIds.has(l.id));
   const byId = new Map(visible.map((l) => [l.id, l]));
   const anyById = new Map(all.map((l) => [l.id, l]));
-  const roleOf = (i) => (i === 0 ? "opening" : i === slides.length - 1 ? "closing" : slides[i].chapter && slides[i - 1].chapter && slides[i].chapter !== slides[i - 1].chapter ? "chapter" : "content");
-  const fits = (l, role) => (role === "content" ? (l.kinds || []).some((k) => CONTENT_ROLE_KINDS.includes(k)) : (l.kinds || []).includes(role));
+  const kindsOf = (l) => l.kinds || [];
+  const isContent = (l) => kindsOf(l).some((k) => CONTENT_ROLE_KINDS.includes(k));
+  // A chapter start is a divider only when the slide says little; with a body it is content.
+  const chapterChange = (i) => slides[i].chapter && slides[i - 1].chapter && slides[i].chapter !== slides[i - 1].chapter;
+  const fits = (l, role, light) => {
+    if (role === "content") return isContent(l);
+    if (role === "closing") return kindsOf(l).includes("closing") && (light || bodyRoom(l));
+    return kindsOf(l).includes(role);
+  };
+  const roleOf = (i, light) => {
+    const role = i === 0 ? "opening" : i === slides.length - 1 ? "closing" : chapterChange(i) && light ? "chapter" : "content";
+    // With no layout of that kind (or none with room for the body), the slide is ordinary content.
+    return role === "content" || visible.some((l) => fits(l, role, light)) ? role : "content";
+  };
+  // Covers, dividers and back covers: layouts made for one role and none of the content kinds.
+  const ROLE_ONLY = (l) => !isContent(l) && kindsOf(l).some((k) => k === "opening" || k === "chapter" || k === "closing");
+  // A plan's pick stands when it suits the role. On a content slide any layout but a cover,
+  // divider or back cover stands (a light slide may also sit on a divider).
+  const pickFits = (l, role, light) => fits(l, role, light) || (role === "content" && (!ROLE_ONLY(l) || (light && kindsOf(l).includes("chapter"))));
   let previous = null;
   for (let i = 0; i < slides.length; i++) {
-    const role = roleOf(i);
+    const light = lightSlide(slides[i]);
+    const role = roleOf(i, light);
     // 012 US3: a layout the person chose in the outline review is kept as it is.
     if (slides[i].layoutBy === "person" && anyById.has(slides[i].layout)) {
       const chosen = anyById.get(slides[i].layout);
@@ -1417,13 +1462,26 @@ function assignLayouts(slides, layouts, allowed = layouts) {
       previous = chosen.id;
       continue;
     }
+    const wanted = (l) => fits(l, role, light);
     let pick = byId.get(slides[i].layout) || null;
     // The opening, a chapter start and the closing use their kind of layout when the template has
-    // one (SC-003), whatever the plan picked.
-    if (pick && role !== "content" && !fits(pick, role) && visible.some((l) => fits(l, role))) pick = null;
-    if (!pick) pick = visible.find((l) => fits(l, role) && l.id !== previous) || visible.find((l) => fits(l, role)) || visible.find((l) => l.id !== previous) || visible[0] || null;
+    // one (SC-003), whatever the plan picked; a content slide does not go on a cover, divider or
+    // back cover (unless it is light enough for a divider).
+    if (pick && !pickFits(pick, role, light) && visible.some(wanted)) pick = null;
+    if (!pick) {
+      // A closing with a body and no closing layout to hold it: a statement layout first.
+      const statement = i === slides.length - 1 && role === "content" ? visible.find((l) => kindsOf(l).includes("statement") && bodyRoom(l) && l.id !== previous) : null;
+      pick =
+        statement ||
+        visible.find((l) => wanted(l) && l.id !== previous) ||
+        visible.find(wanted) ||
+        visible.find((l) => l.id !== previous && (light || (bodyRoom(l) && !ROLE_ONLY(l)))) ||
+        visible.find((l) => l.id !== previous) ||
+        visible[0] ||
+        null;
+    }
     if (pick && pick.id === previous) {
-      const other = visible.find((l) => l.id !== previous && fits(l, role));
+      const other = visible.find((l) => l.id !== previous && wanted(l));
       if (other) pick = other;
     }
     if (pick) {
@@ -2269,6 +2327,8 @@ module.exports = {
   planStory,
   photoLed,
   storyLayouts,
+  lightSlide,
+  bodyRoom,
   GENERIC_LAYOUTS,
   pptxBufferOf,
   pickSlides,

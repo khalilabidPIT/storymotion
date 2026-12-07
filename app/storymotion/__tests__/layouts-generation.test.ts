@@ -332,6 +332,77 @@ test("photo layouts: never the AI's pick for a slide without pictures; still a p
   assert.notEqual(reviewed.slides[2].layoutId, "Lhalf");
 });
 
+// --- Layout fix: dividers and text-less back covers only take slides that say little ---
+
+const RICH = "Headline: Our slides work, but they do not *move*. Sub-line: Hours lost rebuilding static, text-heavy PowerPoints by hand, and slides that still look a decade old. Supporting points: They do not move. They do not stand out.";
+const CTA = "Headline: Send your first request today. Big: storymotion@piterion.com. Sub-line: Attach your deck, name your template, add a short brief. Back within 24 hours, at no cost to you.";
+const TITLE_AND_TEXT = [{ kind: "title", x: 5, y: 8, w: 90, h: 15 }, { kind: "text", x: 5, y: 28, w: 90, h: 60 }];
+const REAL = [
+  LAYOUT("Rcover", "Cover – text only", ["opening"], { areas: TITLE_AND_TEXT }),
+  LAYOUT("Rdivider", "Section divider – numbered", ["chapter"], { areas: [{ kind: "text", x: 6, y: 30, w: 22, h: 43 }, { kind: "title", x: 32, y: 30, w: 61, h: 42 }] }),
+  LAYOUT("Rtext", "Heading with intro and body text", ["text"], { areas: TITLE_AND_TEXT }),
+  LAYOUT("Rboxes", "Three boxes with headings", ["text", "comparison"], { areas: TITLE_AND_TEXT }),
+  LAYOUT("Rstatement", "Statement with text", ["statement"], { areas: TITLE_AND_TEXT }),
+  LAYOUT("Rback", "Back cover – Blue", ["closing"], { areas: [{ kind: "title", x: 8, y: 40, w: 50, h: 20 }, { kind: "decoration", x: 66, y: 0, w: 34, h: 100, fill: "#0070AD" }] }),
+];
+const ids = (plan: any) => plan.slides.map((s: any) => s.layoutId);
+
+test("layout fix: a slide is light when it says little more than a headline", () => {
+  assert.equal(rd.lightSlide({ content: "Headline: How to *request* a deck. Sub-line: One email, five steps." }), true);
+  assert.equal(rd.lightSlide({ content: "a" }), true);
+  assert.equal(rd.lightSlide({ title: "Thank you" }), true, "no content: the title");
+  assert.equal(rd.lightSlide({ content: RICH }), false);
+  assert.equal(rd.lightSlide({ content: CTA }), false);
+  assert.equal(rd.bodyRoom(REAL[1]), true, "the divider's number box is a text area");
+  assert.equal(rd.bodyRoom(REAL[5]), false, "a back cover: a title and decorations");
+  assert.equal(rd.bodyRoom({ id: "x", kinds: ["closing"] }), true, "no arrangement known: assume room");
+});
+
+test("layout fix: a new chapter with content of its own stays on a content layout; a bare one gets the divider", () => {
+  const raw = JSON.stringify({ title: "D", slides: [
+    { title: "Title", chapter: "INTRO", layout: "Rcover", content: "Headline: StoryMotion. Sub-line: Phase 1." },
+    { title: "The problem", chapter: "PROBLEM", layout: "Rdivider", content: RICH },
+    { title: "Offer", chapter: "OFFER", layout: "Rtext", content: RICH },
+    { title: "How it works", chapter: "HOW", layout: "Rtext", content: "Headline: How it works" },
+    { title: "Steps", chapter: "HOW", layout: "Rboxes", content: RICH },
+    { title: "Thanks", chapter: "END", layout: "Rback", content: "Thank you" },
+  ] });
+  const plan = rd.parsePlan(raw, 6, 4000, REAL);
+  assert.deepEqual(ids(plan), ["Rcover", "Rtext", "Rboxes", "Rdivider", "Rboxes", "Rback"]);
+});
+
+test("layout fix: a call to action with details does not go on a back cover without a text area", () => {
+  const slides = (last: any) => JSON.stringify({ title: "D", slides: [
+    { title: "Title", chapter: "INTRO", layout: "Rcover", content: "a" },
+    { title: "Body", chapter: "INTRO", layout: "Rtext", content: RICH },
+    { title: "Ask", chapter: "ASK", ...last },
+  ] });
+  assert.deepEqual(ids(rd.parsePlan(slides({ layout: "Rback", content: CTA }), 3, 4000, REAL)), ["Rcover", "Rtext", "Rstatement"], "the planner's back cover is replaced: a statement layout");
+  assert.deepEqual(ids(rd.parsePlan(slides({ layout: "Rboxes", content: CTA }), 3, 4000, REAL)), ["Rcover", "Rtext", "Rboxes"], "a content pick stands");
+  assert.deepEqual(ids(rd.parsePlan(slides({ layout: "Rtext", content: "Thank you" }), 3, 4000, REAL)), ["Rcover", "Rtext", "Rback"], "a bare closing: the back cover");
+  // A closing layout with a text area takes the call to action.
+  const withRoom = [...REAL, LAYOUT("Rcontact", "Contact closing", ["closing"], { areas: TITLE_AND_TEXT })];
+  assert.deepEqual(ids(rd.parsePlan(slides({ layout: "Rback", content: CTA }), 3, 4000, withRoom)), ["Rcover", "Rtext", "Rcontact"]);
+  // The reviewed outline follows the same rules; a person's back cover is kept.
+  const reviewed = rd.checkPlan({ title: "D", slides: [{ title: "A", brief: "a", layout: "Rcover" }, { title: "B", brief: RICH, layout: "Rtext" }, { title: "C", brief: CTA, layout: "Rback", layoutBy: "ai" }] }, REAL);
+  assert.equal(reviewed.slides[2].layoutId, "Rstatement");
+  const kept = rd.checkPlan({ title: "D", slides: [{ title: "A", brief: "a", layout: "Rcover" }, { title: "B", brief: RICH, layout: "Rtext" }, { title: "C", brief: CTA, layout: "Rback", layoutBy: "person" }] }, REAL);
+  assert.equal(kept.slides[2].layoutId, "Rback");
+});
+
+test("layout fix: the planner's divider for a content slide is replaced; a bare slide may keep it", () => {
+  const raw = JSON.stringify({ title: "D", slides: [
+    { title: "Title", chapter: "A", layout: "Rcover", content: "a" },
+    { title: "Body", chapter: "A", layout: "Rdivider", content: RICH },
+    { title: "Pause", chapter: "A", layout: "Rdivider", content: "Headline: Questions so far?" },
+    { title: "End", chapter: "A", layout: "Rback", content: "Thank you" },
+  ] });
+  assert.deepEqual(ids(rd.parsePlan(raw, 4, 4000, REAL)), ["Rcover", "Rtext", "Rdivider", "Rback"]);
+  const p = rd.buildPlanPrompt("story", 6, "", REAL);
+  assert.match(p, /section divider: it shows a section title and nothing else/);
+  assert.match(p, /never for a slide with content of its own/);
+});
+
 // --- Blind review fix C: full-bleed shapes stay full-bleed; the template's small pictures are laid over ---
 
 const END = LAYOUT("Lend2", "End slide", ["closing"], {
