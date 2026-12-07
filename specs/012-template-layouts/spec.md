@@ -58,7 +58,9 @@ names a layout from that template's library and visibly follows its arrangement.
 2. **Given** a deck outline with an opening, chapters and an ending, **When** the AI picks
    layouts, **Then** it uses the layout's purpose to choose (cover for the opening, divider for a
    chapter start, end slide for the closing) and does not repeat the same layout on two slides
-   in a row unless no other layout fits.
+   in a row unless no other layout fits. *(Amended 2026-12-07: a divider or an end slide with no
+   text area only takes a slide that says little, a headline and at most a short line; a chapter
+   start or a closing with content of its own goes on a layout with room for it.)*
 3. **Given** a layout an admin has hidden, **When** any deck is generated with that template,
    **Then** that layout is never used.
 4. **Given** a built-in template or an HTML template, **When** a deck is generated, **Then** it
@@ -284,7 +286,9 @@ original slide.
   template, a reviewer matches at least 80% of slides to the template layout they were meant to
   use.
 - **SC-003**: In those decks, the first slide uses a cover layout, the last uses the end or closing
-  layout, and each chapter start uses a divider, in at least 90% of decks.
+  layout, and each chapter start uses a divider, in at least 90% of decks. (Amended 2026-12-07:
+  counted over the chapter starts and closings that say little; one with content of its own is
+  right on a content layout, never squeezed into a divider or a back cover without a text area.)
 - **SC-004**: Changing a slide's layout in the editor keeps 100% of its text (no point silently
   lost, checked over 20 changes) and takes under 30 seconds (60 seconds when the slide check
   asks for its one fix).

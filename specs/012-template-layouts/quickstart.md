@@ -40,7 +40,8 @@ npx tsc --noEmit
    **Expected**:
    - every slide has a layout from the library;
    - slide 1 is a cover;
-   - the chapter starts are dividers;
+   - the chapter starts that carry only a section title are dividers; a chapter start with
+     content of its own is on a content layout (amended 2026-12-07);
    - the last slide is the end slide;
    - no layout twice in a row;
    - no hidden layout used (SC-003).
