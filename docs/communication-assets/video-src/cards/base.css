@@ -1,0 +1,10 @@
+:root{--fg:#121a38;--accent:#0058ab;--accent2:#1db8f2;--muted:#5d6580}
+*{box-sizing:border-box}
+html,body{margin:0;width:1600px;height:900px;overflow:hidden;font-family:"Ubuntu","Segoe UI",system-ui,sans-serif;color:var(--fg);background:#fff}
+.bg{position:absolute;inset:0;background:radial-gradient(900px 600px at 15% 10%,rgba(0,88,171,.16),transparent 60%),radial-gradient(800px 600px at 90% 95%,rgba(29,184,242,.2),transparent 60%),#fff}
+.grad{background:linear-gradient(100deg,#0058ab,#1db8f2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand{position:absolute;left:64px;top:44px;font:600 18px/1 Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;display:flex;gap:12px;align-items:center}
+.brand i{width:14px;height:14px;border-radius:50%;background:linear-gradient(100deg,#0058ab,#1db8f2);box-shadow:0 0 16px #0058ab}
+.rise{opacity:0;transform:translateY(30px);filter:blur(8px)}
+body.go .rise{animation:rise .9s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:none;filter:none}}

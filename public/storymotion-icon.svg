@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="edge" x1="6" y1="18" x2="38" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#28b7ff"/><stop offset="1" stop-color="#9d7dff"/></linearGradient>
+    <linearGradient id="face" x1="6" y1="18" x2="38" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#10284a"/><stop offset="1" stop-color="#1a1440"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#7fe3ff"/><stop offset="1" stop-color="#28b7ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="13" y="5" width="30" height="22" rx="5" fill="none" stroke="#9d7dff" stroke-opacity=".55" stroke-width="1.6"/>
+  <rect x="9.5" y="11.5" width="31" height="23" rx="5.5" fill="#0b1630" stroke="#5aa8ff" stroke-opacity=".75" stroke-width="1.6"/>
+  <rect x="5" y="18" width="33" height="25" rx="6" fill="url(#face)" stroke="url(#edge)" stroke-width="2"/>
+  <path d="M11 36.5C17 36.5 17 30.5 21.5 30.5S26 24.5 32 24.5" fill="none" stroke="url(#edge)" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="32" cy="24.5" r="3.6" fill="url(#glow)"/>
+</svg>

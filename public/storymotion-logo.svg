@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="72" viewBox="0 0 360 72" role="img" aria-label="StoryMotion">
+  <title>StoryMotion</title>
+  <defs>
+    <linearGradient id="edge" x1="6" y1="18" x2="38" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#28b7ff"/><stop offset="1" stop-color="#9d7dff"/></linearGradient>
+    <linearGradient id="face" x1="6" y1="18" x2="38" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#10284a"/><stop offset="1" stop-color="#1a1440"/></linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#28b7ff"/><stop offset="1" stop-color="#9d7dff"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#7fe3ff"/><stop offset="1" stop-color="#28b7ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="text"><text x="80" y="47" font-family="Geist, Inter, 'Segoe UI', sans-serif" font-size="34" font-weight="700" letter-spacing="-0.7">StoryMotion</text></clipPath>
+  </defs>
+  <style>
+    .card { transform-box: fill-box; transform-origin: center; animation: float 4.8s ease-in-out infinite; }
+    .mid { animation-delay: -1.6s; } .front { animation-delay: -3.2s; }
+    .trail { stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw 3.2s cubic-bezier(.16,1,.3,1) infinite; }
+    .spark { animation: spark 3.2s linear infinite; }
+    .mark { animation: glow 3.2s ease-in-out infinite; }
+    .shine { animation: shine 3.2s cubic-bezier(.16,1,.3,1) infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-1.2px); } }
+    @keyframes draw { 0% { stroke-dashoffset: 100; opacity: 1; } 45%,82% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+    @keyframes spark { 0%,82% { opacity: 1; } 100% { opacity: 0; } }
+    @keyframes glow { 0%,100% { filter: drop-shadow(0 0 4px #28b7ff44); } 45% { filter: drop-shadow(0 0 9px #28b7ffaa); } }
+    @keyframes shine { 0%,30% { transform: translateX(-120px); } 70%,100% { transform: translateX(300px); } }
+    @media (prefers-reduced-motion: reduce) { .card, .trail, .spark, .mark, .shine { animation: none; } .trail { stroke-dashoffset: 0; } }
+  </style>
+  <g class="mark" transform="translate(8 8) scale(1.2)">
+    <rect x="-6" y="-4" width="58" height="54" fill="none"/><!-- room for the glow, so it is not clipped -->
+    <g class="card"><rect x="13" y="5" width="30" height="22" rx="5" fill="none" stroke="#9d7dff" stroke-opacity=".55" stroke-width="1.6"/></g>
+    <g class="card mid"><rect x="9.5" y="11.5" width="31" height="23" rx="5.5" fill="#0b1630" stroke="#5aa8ff" stroke-opacity=".75" stroke-width="1.6"/></g>
+    <g class="card front">
+      <rect x="5" y="18" width="33" height="25" rx="6" fill="url(#face)" stroke="url(#edge)" stroke-width="2"/>
+      <path id="trail" class="trail" d="M11 36.5C17 36.5 17 30.5 21.5 30.5S26 24.5 32 24.5" pathLength="100" fill="none" stroke="url(#edge)" stroke-width="2.4" stroke-linecap="round"/>
+      <circle class="spark" r="3.2" fill="url(#glow)">
+        <animateMotion dur="3.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.45;1" keyPoints="0;1;1" keySplines=".16 1 .3 1;0 0 1 1"><mpath href="#trail"/></animateMotion>
+      </circle>
+    </g>
+  </g>
+  <text x="80" y="47" font-family="Geist, Inter, 'Segoe UI', sans-serif" font-size="34" font-weight="700" letter-spacing="-0.7" fill="#eaf2ff">Story<tspan fill="url(#word)">Motion</tspan></text>
+  <g clip-path="url(#text)"><rect class="shine" x="0" y="10" width="70" height="50" fill="url(#sweep)"/></g>
+</svg>

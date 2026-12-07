@@ -1,0 +1,385 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Ubuntu;font-weight:400;src:url(fonts/ubuntu-400.woff2) format("woff2")}
+@font-face{font-family:Ubuntu;font-weight:500;src:url(fonts/ubuntu-500.woff2) format("woff2")}
+@font-face{font-family:Ubuntu;font-weight:700;src:url(fonts/ubuntu-700.woff2) format("woff2")}
+:root{--navy:#121a38;--blue:#0058ab;--sky:#1db8f2;--teal:#00d5d0;--amber:#feb100;--coral:#ff806e;--mute:#a9b4d4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--navy);font-family:Ubuntu,"Segoe UI",sans-serif;color:#fff}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--navy)}
+.orb{position:absolute;border-radius:50%;filter:blur(150px);will-change:transform}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 60%,rgba(8,12,30,.5) 100%);pointer-events:none;z-index:50}
+#grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;pointer-events:none;z-index:51}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
+#black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:61}
+#photo{position:absolute;inset:-40px;background:url(assets/cover.jpg) center/cover;opacity:0}
+#photoShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,26,56,.55),rgba(18,26,56,.82));opacity:0}
+.scene{position:absolute;inset:0;display:none}
+.mk{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .06em .14em;margin:0 -.06em -.14em}
+.mk i{display:inline-block;font-style:normal;will-change:transform}
+.acc{color:var(--sky);font-weight:700}
+.bars{position:absolute;display:flex;gap:10px}
+.bars b{display:block;width:78px;height:9px;border-radius:5px}
+.cgmark{position:absolute;right:64px;top:50px;width:44px;opacity:.95;z-index:20}
+.wordmark{position:absolute;right:70px;bottom:62px;width:270px;z-index:20}
+/* hook */
+#hook .ghost{position:absolute;width:760px;height:428px;border-radius:12px;overflow:hidden;filter:grayscale(1) brightness(.8)}
+#hook .ghost img{width:100%;height:100%;display:block}
+#hookText{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:118px;line-height:1.06;font-weight:400;padding:0 120px;letter-spacing:-.01em}
+#logo{position:absolute;left:0;right:0;top:360px;text-align:center;font-size:190px;line-height:1;font-weight:700;letter-spacing:-.025em}
+#logoBars{left:50%;top:600px;margin-left:-127px}
+#tag{position:absolute;left:0;right:0;top:650px;text-align:center;font-size:44px;color:#dfe6fa;font-weight:400}
+.ring{position:absolute;border-radius:50%;border:2px solid rgba(29,184,242,.6);left:50%;top:50%}
+/* pair */
+#ph{position:absolute;left:0;right:0;top:46px;text-align:center;height:110px}
+#ph .from,#ph .to{position:absolute;left:0;right:0;top:0;font-size:78px;line-height:1.1}
+#ph .from{color:#8e9abd;font-weight:500}
+#ph .to{font-weight:400}
+#strike{position:absolute;left:50%;top:50px;height:6px;background:var(--coral);border-radius:3px;transform:translateX(-50%)}
+.cardwrap{position:absolute;left:50%;top:600px;width:1280px;height:720px;transform-style:preserve-3d}
+.clip{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.clip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.glow{position:absolute;inset:-4px;border-radius:18px;box-shadow:0 40px 120px rgba(0,88,171,.6),0 0 0 2px rgba(29,184,242,.35)}
+.beam{position:absolute;top:-8%;bottom:-8%;width:300px;margin-left:-150px;background:linear-gradient(90deg,transparent,rgba(29,184,242,.5) 40%,#fff 50%,rgba(29,184,242,.5) 60%,transparent);filter:blur(10px);mix-blend-mode:screen;transform:skewX(-15.9deg)}
+.badge{position:absolute;left:-26px;top:-30px;padding:14px 30px;border-radius:99px;font:700 29px Ubuntu;letter-spacing:.06em;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.chip{position:absolute;padding:16px 28px;border-radius:99px;font:500 30px Ubuntu;background:#121a38;border:2px solid var(--sky);box-shadow:0 18px 50px rgba(0,0,0,.4);white-space:nowrap}
+.chip b{color:var(--sky);font-weight:700;margin-right:10px}
+/* bridge */
+#trK{position:absolute;left:0;right:0;top:205px;text-align:center;font:700 32px Ubuntu;letter-spacing:.34em;color:var(--amber)}
+#trBars{left:50%;top:262px;margin-left:-127px}
+#trMain{position:absolute;left:0;right:0;top:310px;text-align:center;font-size:112px;line-height:1.08;padding:0 150px;font-weight:400}
+#trSub{position:absolute;left:0;right:0;top:770px;text-align:center;font-size:58px;font-weight:500;color:#fff}
+#trLine{position:absolute;left:50%;top:848px;height:6px;border-radius:3px;background:var(--amber);transform:translateX(-50%)}
+#plane{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px}
+
+#ring{background:#020711}
+#ringBg{position:absolute;inset:0;overflow:hidden}
+#ringImg{position:absolute;left:0;top:47px;width:1920px;height:986px;display:block}
+#rK{position:absolute;left:0;right:0;top:9px;text-align:center;font:700 26px Ubuntu;letter-spacing:.34em;color:var(--amber);z-index:5}
+/* email */
+.card{background:#1a2450;border:1px solid rgba(255,255,255,.16);box-shadow:0 40px 100px rgba(0,0,0,.5);border-radius:18px}
+#win{position:absolute;left:50%;top:50%;width:1180px;height:700px;margin-left:-590px;margin-top:-350px}
+.wbar{height:70px;display:flex;align-items:center;gap:12px;padding:0 30px;border-bottom:1px solid rgba(255,255,255,.12);font:500 24px Ubuntu;color:var(--mute)}
+.dot{width:16px;height:16px;border-radius:50%}
+.row{padding:20px 40px;border-bottom:1px solid rgba(255,255,255,.1);font:400 30px Ubuntu;height:76px}
+.row span.k{color:#8e9abd;display:inline-block;width:150px}
+.lines{padding:26px 40px;font:400 31px/1.6 Ubuntu;color:#e6ecff}
+.caret{display:inline-block;width:3px;height:30px;background:var(--sky);vertical-align:-5px;margin-left:2px}
+#send{position:absolute;right:40px;bottom:34px;padding:20px 54px;border-radius:12px;font:700 30px Ubuntu;background:var(--blue);box-shadow:0 10px 40px rgba(0,88,171,.7)}
+.fchip{position:absolute;left:50%;top:50%;padding:14px 24px;border-radius:10px;font:500 26px Ubuntu;background:rgba(29,184,242,.18);border:1px solid var(--sky);white-space:nowrap}
+#comet{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:radial-gradient(circle,#fff,var(--sky) 40%,transparent 70%);filter:blur(2px)}
+#ticket{position:absolute;left:50%;top:330px;width:900px;margin-left:-450px;padding:36px 50px;display:flex;gap:34px;align-items:center}
+#ticket h3{font:700 50px Ubuntu}
+#ticket p{font:400 30px Ubuntu;color:var(--mute);margin-top:8px}
+.dcard{position:absolute;top:610px;width:390px;height:250px;padding:34px;border-radius:18px;display:flex;flex-direction:column;justify-content:space-between}
+.dcard h4{font:700 44px Ubuntu}
+.dcard small{font:400 26px Ubuntu;color:var(--mute)}
+#e_to{color:var(--amber);font-weight:700}
+/* cta */
+#ctaT{position:absolute;left:0;right:0;top:285px;text-align:center;font:700 32px Ubuntu;letter-spacing:.34em;color:var(--amber)}
+#ctaBox{position:absolute;left:50%;top:370px;padding:26px 70px 34px;border-radius:24px;background:rgba(18,26,56,.92);border:3px solid var(--amber);white-space:nowrap}
+#ctaMail{font-size:118px;line-height:1.1;font-weight:700;color:var(--amber)}
+#ctaMail span{display:inline-block}
+#ctaChips{position:absolute;left:0;right:0;top:690px;text-align:center}
+#ctaChips .chip{position:relative;display:inline-block;margin:0 12px;font-size:34px}
+#ctaFoot{position:absolute;left:0;right:0;top:880px;text-align:center;font:400 32px Ubuntu;color:#dfe6fa}
+</style></head>
+<body>
+<div id="stage">
+ <div class="orb" id="o1" style="width:1000px;height:1000px;background:#0058ab"></div>
+ <div class="orb" id="o2" style="width:900px;height:900px;background:#1db8f2;opacity:.45"></div>
+ <div class="orb" id="o3" style="width:700px;height:700px;background:#00d5d0;opacity:.22"></div>
+ <div id="photo"></div><div id="photoShade"></div>
+
+ <!-- HOOK -->
+ <div class="scene" id="hook">
+  <div class="ghost" id="g1"><img src="vid/old18.png"></div>
+  <div class="ghost" id="g2"><img src="vid/old6.png"></div>
+  <div class="ghost" id="g3"><img src="vid/old40.png"></div>
+  <div id="hookText"></div>
+  <div id="logo">StoryMotion</div>
+  <div class="bars" id="logoBars"><b style="background:var(--teal)"></b><b style="background:var(--amber)"></b><b style="background:var(--coral)"></b></div>
+  <div id="tag"></div>
+  <div class="ring" id="hr1"></div><div class="ring" id="hr2"></div>
+  <img class="wordmark" id="wm1" src="assets/capgemini-wordmark.png">
+ </div>
+
+ <!-- PAIRS -->
+ <div class="scene" id="pair">
+  <img class="cgmark" src="assets/cg-mark.svg">
+  <div id="ph"><div class="from" id="pfrom"></div><div id="strike"></div><div class="to" id="pto"></div></div>
+  <div class="cardwrap" id="card">
+   <div class="glow" id="cglow"></div>
+   <div class="clip" id="cclip">
+    <img id="oldimg" style="filter:grayscale(.85) sepia(.2) contrast(.92) brightness(.94)">
+    <div id="newlayer" style="position:absolute;inset:0"><img id="newimg"></div>
+    <div class="beam" id="beam"></div>
+   </div>
+   <div class="badge" id="badge"></div>
+   <div class="chip" id="chip1"></div>
+   <div class="chip" id="chip2"></div>
+  </div>
+ </div>
+
+ <!-- BRIDGE -->
+ <div class="scene" id="trans">
+  <img class="cgmark" src="assets/cg-mark.svg">
+  <div class="ring" id="tr1"></div><div class="ring" id="tr2"></div>
+  <div id="trK">YOUR TURN</div>
+  <div class="bars" id="trBars"><b style="background:var(--teal)"></b><b style="background:var(--amber)"></b><b style="background:var(--coral)"></b></div>
+  <div id="trMain"></div>
+  <div id="trSub"></div>
+  <div id="trLine"></div>
+  <svg id="plane" viewBox="0 0 100 100"><path d="M8 48 L92 10 L66 90 L48 58 Z" fill="#feb100"/><path d="M92 10 L48 58 L44 82 L56 62" fill="#e39c00"/></svg>
+ </div>
+
+ <!-- RING -->
+ <div class="scene" id="ring">
+  <div id="ringBg"><img id="ringImg"></div>
+  <div id="rK">ANOTHER CASE</div>
+ </div>
+
+ <!-- EMAIL -->
+ <div class="scene" id="email">
+  <img class="cgmark" src="assets/cg-mark.svg">
+  <div id="win" class="card">
+   <div class="wbar"><div class="dot" style="background:var(--coral)"></div><div class="dot" style="background:var(--amber)"></div><div class="dot" style="background:var(--teal)"></div><span style="margin-left:18px">New request</span></div>
+   <div class="row"><span class="k">To</span><span id="e_to"></span></div>
+   <div class="row"><span class="k">Subject</span><span id="e_sub"></span></div>
+   <div class="lines"><div id="e_l1"></div><div id="e_l2"></div><div id="e_l3"></div></div>
+   <div id="send">Send</div>
+  </div>
+  <div class="fchip" id="fc1">&#128206; Connect_2.0_Migration_Accelerator.pptx</div>
+  <div id="comet"></div>
+  <div id="ticket" class="card">
+   <svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="50" fill="rgba(0,213,208,.16)" stroke="#00d5d0" stroke-width="4"/><path id="chk" d="M30 57 L48 74 L82 38" fill="none" stroke="#00d5d0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="90" stroke-dashoffset="90"/></svg>
+   <div><h3>Request logged</h3><p>Your ticket number is issued.</p></div>
+  </div>
+  <svg id="ring24" width="250" height="250" viewBox="0 0 250 250" style="position:absolute;left:230px;top:600px"><circle cx="125" cy="125" r="104" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="14"/><circle id="arc" cx="125" cy="125" r="104" fill="none" stroke="#1db8f2" stroke-width="14" stroke-linecap="round" stroke-dasharray="653.5" stroke-dashoffset="653.5" transform="rotate(-90 125 125)"/><text x="125" y="140" text-anchor="middle" font-family="Ubuntu" font-weight="700" font-size="76" fill="#fff">24h</text></svg>
+  <div class="dcard card" id="dc1" style="left:560px"><h4>Editable PPTX</h4><small>Open it in PowerPoint</small></div>
+  <div class="dcard card" id="dc2" style="left:990px"><h4>Animated HTML</h4><small>Present it in any browser</small></div>
+ </div>
+
+ <!-- CTA -->
+ <div class="scene" id="cta">
+  <div class="ring" id="cr1"></div><div class="ring" id="cr2"></div><div class="ring" id="cr3"></div>
+  <div id="ctaT">SEND YOUR FIRST REQUEST</div>
+  <div id="ctaBox"><div id="ctaMail"></div></div>
+  <div id="ctaChips"></div>
+  <div id="ctaFoot">Self-service for all Capgemini employees from April 2027</div>
+  <img class="wordmark" id="wm2" src="assets/capgemini-wordmark.png">
+ </div>
+
+ <div id="vig"></div>
+ <svg id="grain" width="1920" height="1080"><filter id="nf"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#nf)"/></svg>
+ <div id="flash"></div><div id="black"></div>
+</div>
+
+<script>
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lin=(t,a,b)=>clamp((t-a)/(b-a));
+const eo3=x=>1-Math.pow(1-x,3), eo5=x=>1-Math.pow(1-x,5);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c1=1.7,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const $=s=>document.querySelector(s);
+const show=(el,on)=>{el.style.display=on?'block':'none'};
+
+function words(el,text,cls){el.innerHTML=text.split(' ').map(w=>`<span class="mk"><i class="${cls||''}">${w}</i></span>`).join(' ')}
+function reveal(el,t,start,gap,dur){[...el.querySelectorAll('i')].forEach((i,k)=>{const p=eo5(lin(t,start+k*gap,start+k*gap+(dur||.8)));i.style.transform=`translateY(${(1-p)*115}%) rotate(${(1-p)*5}deg)`;i.style.opacity=p>0?1:0})}
+function typed(el,str,t,start,cps,caret){const n=Math.floor(clamp((t-start)*cps,0,str.length));el.innerHTML=str.slice(0,n)+(caret?'<span class="caret"></span>':'')}
+
+$('#hookText').innerHTML='Hours lost on slides that still look a <span class="mk"><i class="hl" style="font-weight:700">decade</i></span> <span class="mk"><i class="hl" style="font-weight:700">old.</i></span>'.split(' ').map(w=>w).join(' ');
+// plain words of the hook line (the two highlighted words are built above)
+(function(){const parts='Hours lost on slides that still look a'.split(' ').map(w=>`<span class="mk"><i>${w}</i></span>`).join(' ');
+ $('#hookText').innerHTML=parts+' <span class="mk"><i class="hl" style="font-weight:700">decade</i></span> <span class="mk"><i class="hl" style="font-weight:700">old.</i></span>'})();
+$('#tag').textContent='Animated presentations, built from your own slides.';
+const MAIL='storymotion@piterion.com';
+$('#ctaMail').innerHTML=[...MAIL].map(c=>`<span>${c}</span>`).join('');
+$('#ctaChips').innerHTML=['Your files + your template','Back within 24h','Editable PPTX + animated HTML'].map(s=>`<span class="chip">${s}</span>`).join('');
+
+const PAIRS=[
+ {s:6,e:14,scan:8.5,old:'vid/old18.png',clip:'c18',nf:225,dir:1,from:'Static screenshot',to:'A <b class="acc">living, explorable graph</b>',toWords:['A','living,','explorable','graph'],c1:['Interactive','graph canvas'],c2:['Ready','in 24h']},
+ {s:14,e:20,scan:16.2,old:'vid/old6.png',clip:'c6',nf:195,dir:-1,from:'XML snippets & arrows',toWords:['A','flow','you','can','follow'],c1:['Traced','input to output'],c2:['Same','content']}
+];
+const ACC_FROM=[2,2]; // index of first accent word per pair
+const BEATS=[4,6,14,20,34,38,48];
+const newimg=$('#newimg');
+let curSrc='';let curRing='';
+async function setRing(src){ if(src===curRing) return; curRing=src; const im=$('#ringImg'); im.src=src; try{await im.decode()}catch(e){} }
+async function setFrame(src){ if(src===curSrc) return; curSrc=src; newimg.src=src; try{await newimg.decode()}catch(e){} }
+
+// The StoryMotion title is held HOLD seconds: T is video time, t is scene time.
+window.HOLD=4;
+async function render(T){
+ const H=window.HOLD,t=T<5.5?T:T<5.5+H?5.5:T-H;
+ const bp=Math.exp(-(((T*2)%1))*5)*(T>=4?1:0);
+ const sceneIdx=t<6?0:t<14?1:t<20?2:t<34?3:t<38?4:t<48?5:6;
+ const o1=$('#o1'),o2=$('#o2'),o3=$('#o3');
+ o1.style.transform=`translate(${-150+Math.sin(T*.35)*180}px,${-250+Math.cos(T*.3)*120}px) scale(${1+bp*.06})`;
+ o2.style.transform=`translate(${1150+Math.cos(T*.28)*160}px,${450+Math.sin(T*.33)*140}px) scale(${1+bp*.08})`;
+ o3.style.transform=`translate(${600+Math.sin(T*.22)*220}px,${300+Math.cos(T*.2)*160}px)`;
+ o3.style.opacity=[.2,.18,.28,.3,.3,.18,.25][sceneIdx];
+ let fl=0;for(const b of BEATS){if(t>=b)fl=Math.max(fl,(b===4?.9:.35)*Math.exp(-(t-b)/.1))}
+ $('#flash').style.opacity=fl;
+ $('#black').style.opacity=Math.max(1-lin(t,0,.5),lin(t,59.3,60));
+
+ // cover photo (hook + CTA) in the style of the template cover
+ const ph=$('#photo'),sh=$('#photoShade');
+ let po=0;
+ if(t<6.1){po=lin(t,0,.8)*(1-lin(t,5.5,6.0))*0.9}
+ if(t>=48){po=eio(lin(t,48,48.8))*.75*(1-lin(t,59.3,60))}
+ ph.style.opacity=po;sh.style.opacity=po>0?1:0;
+ ph.style.transform=`scale(${1.04+0.03*(t<6.1?T/(6+H):(t-48)/12)})`;
+
+ // HOOK 0-6
+ show($('#hook'),t<6.1);
+ if(t<6.1){
+  const gh=[$('#g1'),$('#g2'),$('#g3')];
+  const gp=[[-120,120,-14],[1150,60,10],[560,560,-5]];
+  gh.forEach((g,k)=>{const dx=Math.sin(t*.4+k*2)*40,dy=Math.cos(t*.35+k)*30;const drop=eo3(lin(t,4,4.8));
+   g.style.transform=`translate(${gp[k][0]+dx+(k===1?drop*900:-drop*900)}px,${gp[k][1]+dy}px) perspective(1600px) rotateY(${gp[k][2]*2}deg) rotate(${gp[k][2]*.4}deg)`;
+   g.style.opacity=(.2*lin(t,.1+k*.2,1.2+k*.2))*(1-lin(t,4,4.8))});
+  const ht=$('#hookText');reveal(ht,t,.5,.14,.85);
+  const out=eio(lin(t,3.55,4));
+  ht.style.opacity=1-out;ht.style.transform=`scale(${1+out*.3}) translateY(${-out*40}px)`;ht.style.filter=`blur(${out*18}px)`;
+  [...ht.querySelectorAll('i.hl')].forEach(i=>{const c=lin(t,1.9,2.4);i.style.color=`rgb(${Math.round(lerp(255,255,c))},${Math.round(lerp(255,128,c))},${Math.round(lerp(255,110,c))})`});
+  const lp=eo5(lin(t,4,4.7)),lg=$('#logo');
+  lg.style.opacity=lp>0?1:0;lg.style.transform=`scale(${lerp(1.6,1,lp)}) translateY(${lerp(30,0,lp)}px)`;lg.style.filter=`blur(${(1-lp)*22}px)`;
+  const bars=[...document.querySelectorAll('#logoBars b')];
+  bars.forEach((b,k)=>{const p=eo5(lin(t,4.5+k*.12,5.0+k*.12));b.style.transform=`scaleX(${p})`;b.style.transformOrigin='left'});
+  const tg=$('#tag'),tp=eo5(lin(t,4.9,5.5));tg.style.opacity=tp;tg.style.transform=`translateY(${(1-tp)*24}px)`;
+  $('#wm1').style.opacity=eo5(lin(t,4.8,5.5));
+  const ex=eio(lin(t,5.6,6));$('#hook').style.opacity=1-ex;$('#hook').style.transform=`scale(${(1+ex*.8)*(1+.035*lin(T,4.7,5.6+H))})`;
+  [$('#hr1'),$('#hr2')].forEach((r,k)=>{const p=lin(t,4+k*.18,5.2+k*.18);const s=lerp(100,2400,eo3(p));r.style.width=r.style.height=s+'px';r.style.marginLeft=r.style.marginTop=(-s/2)+'px';r.style.opacity=(1-p)*(t>=4?.9:0)});
+ }
+
+ // PAIRS 6-32
+ const pi=PAIRS.findIndex(p=>t>=p.s&&t<p.e+.05);
+ show($('#pair'),pi>=0);
+ if(pi>=0){
+  const P=PAIRS[pi],dir=P.dir;
+  $('#oldimg').src=P.old;
+  const pin=eo5(lin(t,P.s,P.s+1.0)),pscan=eio(lin(t,P.scan,P.scan+1.1)),pex=eio(lin(t,P.e-.55,P.e));
+  const drift=lin(t,P.s+1,P.scan);
+  const sway=Math.sin((t-P.scan)*.9)*2.2*dir;
+  const rotY=(lerp(42*dir,-12*dir,pin)+drift*5*dir)*(1-pscan)+sway*pscan;
+  const rotX=lerp(16,5,pin)*(1-pscan)+Math.sin((t-P.scan)*.7)*1.2*pscan;
+  const sc=(lerp(.62,.92,pin)+drift*.04)*(1-pscan)+(1.12+.05*lin(t,P.scan+1,P.e-.6))*pscan;
+  const ty=lerp(90,0,pin)-pex*30;
+  const card=$('#card');
+  card.style.opacity=lin(t,P.s,P.s+.45)*(1-pex);
+  card.style.filter=`blur(${pex*16}px)`;
+  card.style.transform=`translate(-50%,-50%) translateY(${ty}px) perspective(2200px) rotateY(${rotY}deg) rotateX(${rotX}deg) scale(${sc*(1+pex*.55)})`;
+  const X=lerp(-12,112,pscan);
+  $('#newlayer').style.clipPath=`polygon(0 0,${X+8}% 0,${X-8}% 100%,0 100%)`;
+  const beam=$('#beam');beam.style.left=X+'%';beam.style.opacity=Math.sin(Math.PI*pscan);
+  $('#cglow').style.opacity=.55+.45*pscan+bp*.2;
+  const bd=$('#badge');const after=pscan>.5;
+  bd.textContent=after?'AFTER · StoryMotion':'BEFORE';
+  bd.style.background=after?'#0058ab':'#ff806e';bd.style.color=after?'#fff':'#121a38';
+  bd.style.transform=`scale(${back(lin(t,P.s+.7,P.s+1.2))})`;
+  const fr=$('#pfrom'),to=$('#pto'),st=$('#strike');
+  fr.innerHTML=`<span>${P.from}</span>`;
+  const fin=eo5(lin(t,P.s+.5,P.s+1.2)),fout=eio(lin(t,P.scan+.2,P.scan+.7));
+  fr.style.opacity=fin*(1-fout);fr.style.transform=`translateY(${(1-fin)*30-fout*40}px)`;
+  const stp=eo3(lin(t,P.scan-.9,P.scan+.15));const wtxt=fr.firstChild.getBoundingClientRect().width;
+  st.style.width=(wtxt*stp+8)+'px';st.style.opacity=(1-fout)*(stp>0?1:0);
+  if(to.dataset.k!==String(pi)){to.innerHTML=P.toWords.map((w,k)=>`<span class="mk"><i class="${k>=ACC_FROM[pi]?'acc':''}">${w}</i></span>`).join(' ');to.dataset.k=String(pi)}
+  reveal(to,t,P.scan+.45,.09,.8);
+  const tex=eio(lin(t,P.e-.55,P.e));to.style.opacity=1-tex;fr.style.opacity*=(1-tex);
+  const c1=$('#chip1'),c2=$('#chip2');
+  c1.innerHTML=`<b>${P.c1[0]}</b>${P.c1[1]}`;c2.innerHTML=`<b>${P.c2[0]}</b>${P.c2[1]}`;
+  const k1=back(lin(t,P.scan+1.2,P.scan+1.8)),k2=back(lin(t,P.scan+1.7,P.scan+2.3));
+  c1.style.right='-60px';c1.style.top=(-34+Math.sin(t*1.6)*8)+'px';c1.style.transform=`scale(${k1})`;
+  c2.style.left='-50px';c2.style.bottom=(-38+Math.cos(t*1.5)*8)+'px';c2.style.transform=`scale(${k2})`;
+  // smooth deck frames (30 fps image sequence recorded on a manual clock)
+  const fi=clamp(Math.floor((t-P.scan)*30),0,P.nf-1);
+  await setFrame(`clips/${P.clip}/${String(fi).padStart(4,'0')}.jpg`);
+ }
+
+ // BRIDGE 32-38
+ const bt=(t-34)*1.5;
+ show($('#trans'),t>=34&&t<38.05);
+ if(t>=34&&t<38.05){
+  const mainEl=$('#trMain');
+  if(!mainEl.dataset.b){mainEl.innerHTML=['You','can','also','turn','your','presentation','into','something','cooler.'].map((w,k)=>`<span class="mk"><i class="${k>=7?'acc':''}">${w}</i></span>`).join(' ');mainEl.dataset.b='1'}
+  const kp=eo5(lin(bt,.2,.9));$('#trK').style.opacity=kp;$('#trK').style.transform=`translateY(${(1-kp)*20}px)`;$('#trK').style.letterSpacing=(.34+(1-kp)*.4)+'em';
+  [...document.querySelectorAll('#trBars b')].forEach((b,k)=>{const p=eo5(lin(bt,.5+k*.12,1.0+k*.12));b.style.transform=`scaleX(${p})`;b.style.transformOrigin='left'});
+  reveal(mainEl,bt,.5,.11,.8);
+  const sub=$('#trSub');if(!sub.dataset.b){words(sub,'Just send us a request.');sub.dataset.b='1'}
+  reveal(sub,bt,3.4,.12,.8);
+  const lp2=eo5(lin(bt,3.9,4.7));$('#trLine').style.width=(lp2*560)+'px';$('#trLine').style.opacity=lp2>0?1:0;
+  const pp=eio(lin(bt,4.8,5.9));const pl=$('#plane');
+  pl.style.opacity=pp>0&&pp<1?1:0;
+  pl.style.transform=`translate(${lerp(-220,980,pp)}px,${lerp(260,-300,pp)-Math.sin(pp*Math.PI)*120}px) rotate(${lerp(-10,-18,pp)}deg) scale(${lerp(1.1,.7,pp)})`;
+  const bx=eio(lin(bt,5.3,6));
+  [mainEl,$('#trK'),sub,$('#trLine'),$('#trBars')].forEach(e=>{if(bx>0){e.style.opacity=1-bx;e.style.filter=`blur(${bx*14}px)`}else{e.style.filter='none'}});
+  mainEl.style.transform=`scale(${1+bx*.35})`;sub.style.transform=`scale(${1+bx*.35})`;
+  [1,2].forEach(k=>{const r=$('#tr'+k);const p=((bt*.5+k/2)%1);const s=lerp(300,2200,p);r.style.width=r.style.height=s+'px';r.style.marginLeft=r.style.marginTop=(-s/2)+'px';r.style.opacity=(1-p)*.4*lin(bt,0,.6)*(1-bx);r.style.borderColor='rgba(254,177,0,.5)'});
+ }
+
+ // RING 20-34 (page-9 animation played about 2.7x, cut at the finished picture)
+ const rt=t-20;
+ show($('#ring'),t>=20&&t<34.05);
+ if(t>=20&&t<34.05){
+  const rin=eo3(lin(rt,0,.5)),rout=eio(lin(rt,13.6,14));
+  $('#ring').style.opacity=rin*(1-rout);
+  const kp=eo5(lin(rt,.3,.9));$('#rK').style.opacity=kp;
+  await setRing(`ring48/${String(clamp(Math.floor(30+rt*81.8),30,1175)).padStart(4,'0')}.jpg`);
+ }
+
+ // EMAIL 38-48 (time compressed x1.2)
+ const et=(t-38)*1.2;
+ show($('#email'),t>=38&&t<48.05);
+ if(t>=38&&t<48.05){
+  const win=$('#win');
+  const wp=back(lin(et,0,.8)),wex=eio(lin(et,6.8,7.6));
+  const sendp=Math.sin(Math.PI*lin(et,6.5,6.9));
+  win.style.opacity=lin(et,0,.4)*(1-wex);
+  win.style.transform=`translate(${wex*620}px,${-wex*380}px) scale(${lerp(.8,1,wp)*(1-wex*.85)}) rotate(${wex*-14}deg)`;
+  win.style.filter=`blur(${wex*6}px)`;
+  typed($('#e_to'),'storymotion@piterion.com',et,.9,34,et>.9&&et<1.8);
+  typed($('#e_sub'),'Migration accelerator deck',et,1.8,34,et>=1.8&&et<2.6);
+  typed($('#e_l1'),'Audience: customer workshop · 45 min',et,2.6,38,et>=2.6&&et<3.6);
+  typed($('#e_l2'),'Goal: present the accelerator and its AI features',et,3.6,38,et>=3.6&&et<4.7);
+  typed($('#e_l3'),'Template: Capgemini',et,4.7,38,et>=4.7&&et<5.5);
+  $('#send').style.transform=`scale(${1-sendp*.1})`;$('#send').style.boxShadow=`0 10px ${40+sendp*60}px rgba(0,88,171,${.6+sendp*.4})`;
+  const f1=eo5(lin(et,5.0,5.9));
+  const fc1=$('#fc1');
+  fc1.style.opacity=f1*(1-wex);
+  fc1.style.transform=`translate(${lerp(-1100,-270,f1)+wex*620}px,${lerp(380,190,f1)+Math.sin(f1*Math.PI)*-120-wex*380}px) translate(-50%,-50%) scale(${1-wex*.8})`;
+  const cm=$('#comet');const cp=lin(et,7.2,8.0);
+  cm.style.opacity=cp>0&&cp<1?1:0;cm.style.transform=`translate(${lerp(620,0,eio(cp))}px,${lerp(-380,-170,eio(cp))}px) scale(${1+Math.sin(cp*Math.PI)*1.5})`;
+  const tk=$('#ticket');const tp=back(lin(et,7.9,8.6));
+  tk.style.opacity=lin(et,7.9,8.2);tk.style.transform=`translateY(${lerp(60,0,clamp(tp))}px) scale(${lerp(.7,1,clamp(tp))})`;
+  $('#chk').style.strokeDashoffset=90*(1-eo3(lin(et,8.4,9.0)));
+  const d1=back(lin(et,9.0,9.8)),d2=back(lin(et,9.3,10.1)),dr=lin(et,9.0,9.5);
+  const ex2=eio(lin(et,11.3,12));
+  $('#dc1').style.opacity=clamp(d1);$('#dc1').style.transform=`translateY(${(1-clamp(d1))*80}px)`;
+  $('#dc2').style.opacity=clamp(d2);$('#dc2').style.transform=`translateY(${(1-clamp(d2))*80}px)`;
+  $('#ring24').style.opacity=dr;
+  $('#arc').style.strokeDashoffset=653.5*(1-eio(lin(et,9.0,11.0)));
+  const em=$('#email');em.style.opacity=1-ex2;em.style.transform=`scale(${1+ex2*.5})`;
+ }
+
+ // CTA 48-60
+ const ct=t-48;
+ show($('#cta'),t>=48);
+ if(t>=48){
+  const bx2=$('#ctaBox'),bk=back(lin(ct,.2,.9));
+  bx2.style.opacity=clamp(bk);bx2.style.transform=`translateX(-50%) scale(${lerp(.8,1,clamp(bk))*(1+bp*.012)})`;
+  bx2.style.boxShadow=`0 0 ${50+bp*60}px rgba(254,177,0,${.3+bp*.3})`;
+  [...document.querySelectorAll('#ctaMail span')].forEach((s,k)=>{const p=eo5(lin(ct,.5+k*.04,.5+k*.04+.6));s.style.opacity=p;s.style.transform=`translateY(${(1-p)*50}px)`;s.style.filter=`blur(${(1-p)*10}px)`});
+  const tt=$('#ctaT'),a=eo5(lin(ct,.1,.8));tt.style.opacity=a;tt.style.transform=`translateY(${(1-a)*20}px)`;
+  [...document.querySelectorAll('#ctaChips .chip')].forEach((c,k)=>{const p=back(lin(ct,2.0+k*.25,2.7+k*.25));c.style.opacity=clamp(p);c.style.transform=`scale(${p})`});
+  const ft=$('#ctaFoot'),fp=eo5(lin(ct,4,4.8));ft.style.opacity=fp;ft.style.transform=`translateY(${(1-fp)*20}px)`;
+  $('#wm2').style.opacity=eo5(lin(ct,1.2,2.0));
+  [1,2,3].forEach(k=>{const r=$('#cr'+k);const p=((t*.5+k/3)%1);const s=lerp(300,2300,p);r.style.width=r.style.height=s+'px';r.style.marginLeft=r.style.marginTop=(-s/2)+'px';r.style.opacity=(1-p)*.45*lin(ct,0,.6)});
+  $('#ctaMail').style.filter=`drop-shadow(0 0 ${10+bp*18}px rgba(254,177,0,${.4+bp*.3}))`;
+  $('#cta').style.opacity=eio(lin(ct,0,.7));
+ }
+}
+window.render=render;
+</script></body></html>

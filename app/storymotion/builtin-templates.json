@@ -1,0 +1,50 @@
+{
+  "_comment": "The built-in templates' public data (005-admin-templates). Read by app/storymotion/templates.ts (which adds the app-only settings) and by the server (picker list, name uniqueness, trail names). Built-ins are read-only: admins can only hide or show them.",
+  "templates": [
+    {
+      "id": "executive",
+      "name": "Executive",
+      "description": "Boardroom-ready. Deep navy, bold modern sans headlines, monospace labels, electric-blue→violet accents. Based on the CrossLync deck.",
+      "context": "executive",
+      "palette": { "bg": "#04121f", "fg": "#eaf6ff", "accent": "#28b7ff", "accent2": "#51dec2" },
+      "fonts": { "display": "Geist", "body": "Geist", "mono": "Geist Mono" },
+      "previews": ["/demos/executive-1.png", "/demos/executive-2.png"]
+    },
+    {
+      "id": "technical",
+      "name": "Technical",
+      "description": "Engineering depth. Ink-navy night, expanded heavy headlines, electric-blue→violet→teal accents, live mock consoles and mono labels.",
+      "context": "technical",
+      "palette": { "bg": "#070b17", "fg": "#ecf1ff", "accent": "#2f8cff", "accent2": "#9a5cff" },
+      "fonts": { "display": "Archivo", "body": "Hanken Grotesk", "mono": "JetBrains Mono" },
+      "previews": ["/demos/technical-1.png", "/demos/technical-2.png"]
+    },
+    {
+      "id": "commercial",
+      "name": "Commercial",
+      "description": "Bright and persuasive. Ink navy on soft white, electric-blue→violet→teal accents, mono labels. Based on the PiDF Light deck.",
+      "context": "commercial",
+      "palette": { "bg": "#f5f7fc", "fg": "#121829", "accent": "#1b6fe0", "accent2": "#7b3fd4" },
+      "fonts": { "display": "Archivo", "body": "Hanken Grotesk", "mono": "JetBrains Mono" },
+      "previews": ["/demos/commercial-1.png", "/demos/commercial-2.png"]
+    },
+    {
+      "id": "neutral",
+      "name": "Neutral",
+      "description": "The Executive look in daylight. Paper white, deep navy ink, bold Geist headlines, mono labels, blue→violet accents.",
+      "context": "mixed",
+      "palette": { "bg": "#f6f8fb", "fg": "#0b1b2b", "accent": "#0b84e0", "accent2": "#6b4ee6" },
+      "fonts": { "display": "Geist", "body": "Geist", "mono": "Geist Mono" },
+      "previews": ["/demos/neutral-1.png", "/demos/neutral-2.png"]
+    },
+    {
+      "id": "capgemini-group",
+      "name": "Capgemini Group template",
+      "description": "The official Capgemini look. White content slides, Capgemini blue and sky-blue accents, deep-navy and blue feature slides, Ubuntu type. Based on the Capgemini Group PowerPoint template (Bright 2026).",
+      "context": "mixed",
+      "palette": { "bg": "#ffffff", "fg": "#121a38", "accent": "#0058ab", "accent2": "#1db8f2" },
+      "fonts": { "display": "Ubuntu", "body": "Ubuntu", "mono": "Ubuntu Mono" },
+      "previews": ["/demos/capgemini-group-1.png", "/demos/capgemini-group-2.png", "/demos/capgemini-group-3.png"]
+    }
+  ]
+}

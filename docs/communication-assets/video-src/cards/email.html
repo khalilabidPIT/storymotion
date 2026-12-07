@@ -1,0 +1,34 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=base.css>
+<style>
+.win{position:absolute;left:200px;top:130px;width:1200px;height:640px;border-radius:20px;background:#fff;border:1px solid rgba(18,26,56,.16);box-shadow:0 40px 90px -40px rgba(18,26,56,.45);overflow:hidden}
+.bar{height:56px;background:#f3f6fb;border-bottom:1px solid rgba(18,26,56,.1);display:flex;align-items:center;padding:0 22px;font:600 20px 'Segoe UI';color:var(--muted)}
+.row{padding:16px 36px;border-bottom:1px solid rgba(18,26,56,.08);font:400 24px 'Segoe UI'}
+.row b{color:var(--muted);font-weight:500;display:inline-block;width:110px}
+.body{padding:26px 36px;font:400 26px/1.65 'Segoe UI'}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:12px;border:1px solid rgba(0,88,171,.35);background:rgba(0,88,171,.07);font:500 21px 'Segoe UI';margin-right:14px}
+.send{position:absolute;right:36px;bottom:26px;padding:16px 40px;border-radius:12px;background:linear-gradient(100deg,#0058ab,#1db8f2);color:#fff;font:600 24px 'Segoe UI'}
+body.go .send{animation:press .4s ease 6.4s}
+@keyframes press{50%{transform:scale(.93)}}
+.fade{opacity:0}
+body.go .fade{animation:rise .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--d)}
+body.go .out{animation:slideout .6s ease 6.9s forwards}
+@keyframes slideout{to{transform:translateX(-380px) scale(.9);opacity:.35;filter:blur(2px)}}
+.reply{position:absolute;right:130px;top:230px;width:640px;padding:34px 38px;border-radius:20px;background:#fff;border:1px solid rgba(0,88,171,.3);box-shadow:0 40px 90px -40px rgba(0,88,171,.5);opacity:0}
+body.go .reply{animation:rise .8s cubic-bezier(.16,1,.3,1) 7.3s forwards}
+.tick{color:#14a05a;font-weight:700}
+</style><body><div class=bg></div>
+<div class=brand><i></i>StoryMotion</div>
+<div class="win out"><div class=bar>New message</div>
+<div class="row fade" style="--d:.3s"><b>To</b>storymotion@piterion.com</div>
+<div class="row fade" style="--d:.9s"><b>Subject</b>StoryMotion request - Migration accelerator deck</div>
+<div class=body>
+<div class=fade style="--d:1.6s">Audience: customer workshop, 45 min</div>
+<div class=fade style="--d:2.4s">Goal: present the accelerator and its AI features</div>
+<div class=fade style="--d:3.2s">Template: Capgemini</div>
+<div style="margin-top:18px"><span class="chip fade" style="--d:4.2s">&#128206; Connect_2.0_Migration_Accelerator.pptx</span><span class="chip fade" style="--d:4.9s">&#128206; Capgemini_template.potx</span></div>
+</div><div class=send>Send</div></div>
+<div class=reply><div style="font:600 20px Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)">StoryMotion team</div>
+<div style="margin-top:16px;font:700 34px/1.25 'Segoe UI'">Request logged. Your ticket number is issued.</div>
+<div style="margin-top:18px;font:400 26px/1.5 'Segoe UI';color:var(--muted)">Your deck is on its way within 24 hours.</div>
+<div style="margin-top:26px;font:500 26px 'Segoe UI'"><span class=tick>&#10003;</span> Editable PowerPoint<br><span class=tick>&#10003;</span> Animated HTML</div></div>
+<script>setTimeout(()=>document.body.classList.add('go'),50)</script>

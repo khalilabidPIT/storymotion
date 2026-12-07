@@ -1,0 +1,197 @@
+{
+ "source": "reference deck (009), counts only, no text",
+ "slides": [
+  {
+   "n": 1,
+   "summary": {
+    "words": 26,
+    "blocks": 6,
+    "columns": 1,
+    "pictures": 1,
+    "smallPictures": 0,
+    "table": false
+   },
+   "tier": "A"
+  },
+  {
+   "n": 2,
+   "summary": {
+    "words": 22,
+    "blocks": 9,
+    "columns": 2,
+    "pictures": 1,
+    "smallPictures": 0,
+    "table": false
+   },
+   "tier": "A"
+  },
+  {
+   "n": 3,
+   "summary": {
+    "words": 80,
+    "blocks": 26,
+    "columns": 5,
+    "pictures": 15,
+    "smallPictures": 12,
+    "table": false
+   },
+   "tier": "B"
+  },
+  {
+   "n": 4,
+   "summary": {
+    "words": 53,
+    "blocks": 5,
+    "columns": 0,
+    "pictures": 3,
+    "smallPictures": 3,
+    "table": false
+   },
+   "tier": "A"
+  },
+  {
+   "n": 5,
+   "summary": {
+    "words": 117,
+    "blocks": 31,
+    "columns": 6,
+    "pictures": 44,
+    "smallPictures": 44,
+    "table": false
+   },
+   "tier": "B"
+  },
+  {
+   "n": 6,
+   "summary": {
+    "words": 2,
+    "blocks": 1,
+    "columns": 0,
+    "pictures": 1,
+    "smallPictures": 0,
+    "table": false
+   },
+   "tier": "A"
+  },
+  {
+   "n": 7,
+   "summary": {
+    "words": 2,
+    "blocks": 1,
+    "columns": 0,
+    "pictures": 1,
+    "smallPictures": 0,
+    "table": false
+   },
+   "tier": "A"
+  },
+  {
+   "n": 8,
+   "summary": {
+    "words": 13,
+    "blocks": 1,
+    "columns": 0,
+    "pictures": 0,
+    "smallPictures": 0,
+    "table": false
+   },
+   "tier": "A"
+  },
+  {
+   "n": 9,
+   "summary": {
+    "words": 79,
+    "blocks": 10,
+    "columns": 1,
+    "pictures": 0,
+    "smallPictures": 0,
+    "table": false
+   },
+   "tier": "A"
+  },
+  {
+   "n": 10,
+   "summary": {
+    "words": 69,
+    "blocks": 10,
+    "columns": 1,
+    "pictures": 0,
+    "smallPictures": 0,
+    "table": false
+   },
+   "tier": "A"
+  },
+  {
+   "n": 11,
+   "summary": {
+    "words": 80,
+    "blocks": 9,
+    "columns": 1,
+    "pictures": 0,
+    "smallPictures": 0,
+    "table": false
+   },
+   "tier": "A"
+  },
+  {
+   "n": 12,
+   "summary": {
+    "words": 162,
+    "blocks": 29,
+    "columns": 4,
+    "pictures": 14,
+    "smallPictures": 14,
+    "table": false
+   },
+   "tier": "B"
+  },
+  {
+   "n": 13,
+   "summary": {
+    "words": 52,
+    "blocks": 9,
+    "columns": 2,
+    "pictures": 0,
+    "smallPictures": 0,
+    "table": false
+   },
+   "tier": "A"
+  },
+  {
+   "n": 14,
+   "summary": {
+    "words": 6,
+    "blocks": 1,
+    "columns": 0,
+    "pictures": 0,
+    "smallPictures": 0,
+    "table": false
+   },
+   "tier": "A"
+  },
+  {
+   "n": 15,
+   "summary": {
+    "words": 2,
+    "blocks": 1,
+    "columns": 0,
+    "pictures": 3,
+    "smallPictures": 1,
+    "table": false
+   },
+   "tier": "A"
+  },
+  {
+   "n": 16,
+   "summary": {
+    "words": 119,
+    "blocks": 7,
+    "columns": 2,
+    "pictures": 2,
+    "smallPictures": 0,
+    "table": false
+   },
+   "tier": "A"
+  }
+ ]
+}

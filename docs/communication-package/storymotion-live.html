@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoryMotion live</title>
+<style>
+@font-face{font-family:"Ubuntu";font-weight:400;src:url(fonts/ubuntu-400.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:500;src:url(fonts/ubuntu-500.woff2) format("woff2")}
+@font-face{font-family:"Ubuntu";font-weight:700;src:url(fonts/ubuntu-700.woff2) format("woff2")}
+:root{--bg:#ffffff;--fg:#121a38;--accent:#0058ab;--accent2:#1db8f2;--muted:color-mix(in srgb, #121a38 62%, #ffffff);--faint:color-mix(in srgb, #121a38 35%, #ffffff);--line:color-mix(in srgb, #121a38 13%, transparent);--line2:color-mix(in srgb, #121a38 22%, transparent);--panel:color-mix(in srgb, #ffffff 82%, #ffffff);--shadow:0 28px 70px -34px color-mix(in srgb, #121a38 34%, transparent);--glow:color-mix(in srgb, #0058ab 18%, transparent);--grad:linear-gradient(100deg, #0058ab 0%, #1db8f2 100%);--grad-soft:linear-gradient(120deg, color-mix(in srgb, #0058ab 12%, transparent), color-mix(in srgb, #1db8f2 10%, transparent));--on-accent:#ffffff;--font-display:"Ubuntu", "Segoe UI", system-ui, sans-serif;--font-body:"Ubuntu", "Segoe UI", system-ui, sans-serif;--font-mono:"Ubuntu Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;--display-stretch:100%;--display-weight:500;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden}
+body{font-family:var(--font-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#ipx-viewport{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+#ipx-stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;overflow:hidden;transform-origin:center center;transform:translate(-50%,-50%);background:var(--bg)}
+.ipx-ambient{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ipx-ambient i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:ipx-drift 26s ease-in-out infinite alternate}
+.ipx-ambient i:nth-child(1){width:720px;height:720px;left:-220px;top:-260px;background:var(--glow)}
+.ipx-ambient i:nth-child(2){width:620px;height:620px;right:-200px;bottom:-240px;background:color-mix(in srgb,var(--accent2) 22%,transparent);animation-duration:32s}
+.ipx-ambient i:nth-child(3){width:420px;height:420px;left:46%;top:38%;background:color-mix(in srgb,var(--accent) 10%,transparent);animation-duration:38s}
+.ipx-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;opacity:.35;mask-image:radial-gradient(ellipse at 50% 40%,#000 0%,transparent 75%)}
+@keyframes ipx-drift{to{transform:translate(60px,40px) scale(1.08)}}
+
+.ipx-top{position:absolute;left:64px;right:64px;top:36px;display:flex;align-items:center;justify-content:space-between;z-index:5;font:500 13px/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.ipx-brand{display:flex;align-items:center;gap:12px;color:var(--fg);letter-spacing:.08em;font-weight:600;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipx-brand::before{content:"";width:12px;height:12px;border-radius:50%;flex:none;background:var(--grad);box-shadow:0 0 16px var(--accent)}
+.ipx-brand.has-logo::before{display:none}
+.ipx-logo{height:30px;width:auto;max-width:180px;object-fit:contain;flex:none}
+.ipx-brand-name{overflow:hidden;text-overflow:ellipsis}
+.ipx-where b{color:var(--fg);font-weight:600}
+.ipx-dots{position:absolute;right:40px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:5}
+.ipx-dots button{width:12px;height:12px;padding:0;border-radius:50%;border:1.5px solid var(--line2);background:transparent;cursor:pointer;transition:all .3s}
+.ipx-dots button.ready{border-color:var(--muted)}
+.ipx-dots button.pending{border-style:dashed;animation:ipx-pulse 1.6s ease-in-out infinite}
+.ipx-dots button.error{border-color:#e5484d}
+.ipx-dots button.on{background:var(--accent);border-color:var(--accent);box-shadow:0 0 14px var(--accent);transform:scale(1.25)}
+@keyframes ipx-pulse{50%{opacity:.35}}
+.ipx-rail{position:absolute;left:64px;right:64px;bottom:34px;display:flex;align-items:center;gap:28px;z-index:5;font:500 12px/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.ipx-nav{display:flex;gap:10px}
+.ipx-nav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--fg);font:16px/1 var(--font-body);cursor:pointer;transition:border-color .2s}
+.ipx-nav button:hover{border-color:var(--accent)}
+.ipx-chapters{display:flex;gap:26px;flex:1;justify-content:center;overflow:hidden}
+.ipx-chapters span{padding-bottom:8px;border-bottom:2px solid transparent;white-space:nowrap;transition:all .35s}
+.ipx-chapters span.on{color:var(--fg);border-color:var(--accent)}
+.ipx-progress{flex:1;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.ipx-progress i{display:block;height:100%;background:var(--grad);transition:width .5s cubic-bezier(.16,1,.3,1)}
+.ipx-count{min-width:70px;text-align:right}
+
+.ipx-slide{position:absolute;inset:0;padding:120px 128px 120px;display:flex;flex-direction:column;justify-content:center;gap:28px;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s;z-index:2}
+.ipx-slide.is-active{opacity:1;visibility:visible;transition:opacity .6s ease}
+.ipx-slide [data-reveal]{opacity:0;transform:translateY(24px);filter:blur(6px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1),filter .8s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i,0) * 110ms + 120ms)}
+.ipx-slide [data-reveal="left"]{transform:translateX(-36px)}
+.ipx-slide [data-reveal="scale"]{transform:scale(.92)}
+.ipx-slide [data-reveal="fade"]{transform:none}
+.ipx-slide.is-active [data-reveal]{opacity:1;transform:none;filter:none}
+.ipx-slide.ipx-measure{justify-content:flex-start!important}
+.ipx-slide.ipx-measure [data-reveal]{transform:none!important;transition:none!important}
+.ipx-pending{align-items:center;justify-content:center;text-align:center;gap:18px}
+.ipx-pending .ipx-spin{width:56px;height:56px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--accent);animation:ipx-rot 1s linear infinite}
+.ipx-pending h2{margin:0;font:700 40px/1.15 var(--font-display);color:var(--fg)}
+.ipx-pending p{margin:0;font:500 14px/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.ipx-pending.ipx-failed .ipx-spin{animation:none;border-top-color:#e5484d}
+@keyframes ipx-rot{to{transform:rotate(360deg)}}
+
+.ipx-slide .stack{display:flex;flex-direction:column;gap:24px}
+.ipx-slide .row{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.ipx-slide .split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.ipx-slide .split-wide{display:grid;grid-template-columns:1.5fr 1fr;gap:64px;align-items:center}
+.ipx-slide .cols-2,.ipx-slide .cols-3,.ipx-slide .cols-4{display:grid;gap:24px}
+.ipx-slide .cols-2{grid-template-columns:repeat(2,1fr)}
+.ipx-slide .cols-3{grid-template-columns:repeat(3,1fr)}
+.ipx-slide .cols-4{grid-template-columns:repeat(4,1fr)}
+.ipx-slide .center{text-align:center;align-items:center;justify-content:center;margin-inline:auto}
+.ipx-slide .grow{flex:1}
+.ipx-slide .end{margin-top:auto}
+.ipx-slide h1,.ipx-slide h2,.ipx-slide h3,.ipx-slide p{margin:0}
+.ipx-slide .kicker{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;font:500 15px/1 var(--font-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.ipx-slide .center .kicker,.ipx-slide .kicker.center{align-self:center}
+.ipx-slide .kicker b{display:inline-grid;place-items:center;min-width:40px;height:28px;padding:0 10px;border-radius:99px;background:var(--grad);color:var(--on-accent);font-weight:600;letter-spacing:.04em}
+.ipx-slide .title{font:800 104px/.98 var(--font-display);font-weight:var(--display-weight,800);font-stretch:var(--display-stretch);letter-spacing:-.035em;text-wrap:balance}
+.ipx-slide .h2{font:750 64px/1.04 var(--font-display);font-weight:var(--display-weight,750);font-stretch:var(--display-stretch);letter-spacing:-.03em;text-wrap:balance}
+.ipx-slide .h3{font:700 26px/1.2 var(--font-display);letter-spacing:-.01em}
+.ipx-slide .statement{font:800 84px/1.04 var(--font-display);font-weight:var(--display-weight,800);font-stretch:var(--display-stretch);letter-spacing:-.035em;text-align:center;text-wrap:balance;max-width:1200px;margin-inline:auto}
+.ipx-slide .lead{font:400 28px/1.42 var(--font-body);color:var(--muted);max-width:60ch;text-wrap:pretty}
+.ipx-slide p{font-size:20px;line-height:1.5}
+.ipx-slide .muted{color:var(--muted)}
+.ipx-slide .small{font-size:16px}
+.ipx-slide .mono{font-family:var(--font-mono);letter-spacing:.04em}
+.ipx-slide .grad{background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;animation:ipx-shimmer 7s ease-in-out infinite alternate}
+@keyframes ipx-shimmer{to{background-position:100% 0}}
+.ipx-slide .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+.ipx-slide .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:30px 32px;display:flex;flex-direction:column;gap:12px}
+.ipx-slide .card p{color:var(--muted);font-size:19px}
+.ipx-slide .icon{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--grad-soft);border:1px solid var(--line2);font-size:26px;color:var(--accent)}
+.ipx-slide .icon svg{width:28px;height:28px}
+.ipx-slide .chips{display:flex;flex-wrap:wrap;gap:10px}
+.ipx-slide .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px solid var(--line2);font:500 14px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--panel)}
+.ipx-slide .list,.ipx-slide .checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.ipx-slide .list li,.ipx-slide .checks li{position:relative;padding-left:34px;font-size:24px;line-height:1.4}
+.ipx-slide .list li::before{content:"";position:absolute;left:4px;top:.55em;width:10px;height:10px;border-radius:50%;background:var(--grad);box-shadow:0 0 12px var(--accent)}
+.ipx-slide .checks li::before{content:"✓";position:absolute;left:0;top:0;color:var(--accent);font-weight:700}
+.ipx-slide .quote{font:500 40px/1.3 var(--font-display);letter-spacing:-.015em;padding-left:32px;border-left:4px solid var(--accent)}
+.ipx-slide .divider{height:1px;background:var(--line);width:100%}
+.ipx-slide .metric{display:flex;flex-direction:column;gap:10px}
+.ipx-slide .metric-value{font:800 96px/1 var(--font-display);letter-spacing:-.04em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;font-weight:var(--display-weight,800);font-stretch:var(--display-stretch)}
+.ipx-slide .metric-label{font:500 15px/1.4 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.ipx-slide .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;position:relative}
+.ipx-slide .bar::after{content:"";position:absolute;inset:0 auto 0 0;width:0;border-radius:inherit;background:var(--grad);transition:width 1.4s cubic-bezier(.16,1,.3,1) .4s}
+.ipx-slide.is-active .bar::after{width:var(--v,50%)}
+.ipx-slide .placeholder{display:inline-flex;align-items:center;justify-content:center;min-width:120px;padding:6px 16px;border:2px dashed #22d3ee;border-radius:12px;color:#22d3ee;font:500 .5em/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;-webkit-text-fill-color:#22d3ee;background:none}
+.ipx-slide .timeline{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:28px;position:relative}
+.ipx-slide .timeline::before{content:"";position:absolute;left:0;right:0;top:19px;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:.5}
+.ipx-slide .step{position:relative;display:flex;flex-direction:column;gap:12px;padding-top:56px}
+.ipx-slide .step>b{position:absolute;top:0;left:0;min-width:40px;height:40px;padding:0 12px;border-radius:99px;display:grid;place-items:center;background:var(--grad);color:var(--on-accent);font:600 15px/1 var(--font-mono);letter-spacing:.08em;box-shadow:0 0 18px var(--glow)}
+.ipx-slide .step p{color:var(--muted);font-size:18px}
+.ipx-slide .visual{position:relative;min-height:420px;border-radius:24px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);overflow:hidden;display:grid;place-items:center}
+.ipx-slide .visual svg{max-width:100%;max-height:100%}
+.ipx-slide .shot{margin:0;min-height:0;display:grid;place-items:center;padding:10px;border-radius:20px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
+.ipx-slide .shot img{display:block;max-width:100%;max-height:540px;width:auto;height:auto;object-fit:contain;border-radius:12px}
+.ipx-slide .shot figcaption{margin-top:10px;font:500 14px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
+.ipx-slide img[data-ipx-asset]:not([src]){min-width:320px;min-height:180px;border:2px dashed var(--line2);border-radius:12px}
+.ipx-slide .orb{position:relative;width:360px;height:360px;display:grid;place-items:center;margin-inline:auto}
+.ipx-slide .orb::before{content:"";width:34%;height:34%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--accent) 45%,var(--accent2) 100%);box-shadow:0 0 80px var(--accent),0 0 160px var(--glow);animation:ipx-breathe 4s ease-in-out infinite}
+.ipx-slide .orb::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent);animation:ipx-rot 28s linear infinite}
+@keyframes ipx-breathe{50%{transform:scale(1.08)}}
+
+body.ipx-editing .ipx-slide.is-active{outline:2px dashed color-mix(in srgb,var(--accent) 50%,transparent);outline-offset:-24px}
+body.ipx-editing .ipx-slide.is-active *:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:4px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{html,body{overflow:visible;height:auto}#ipx-viewport{position:static}#ipx-stage{position:relative;left:0;top:0;transform:none!important}}
+
+/* Capgemini template look: flat, light Ubuntu headings, thin coloured rules, navy / blue / photo slides */
+.ipx-ambient,.ipx-grid{display:none}
+.ipx-brand::before{background:var(--accent);box-shadow:none}
+.ipx-slide .grad{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--accent);-webkit-text-fill-color:currentColor;animation:none}
+.ipx-slide .title,.ipx-slide .h2,.ipx-slide .statement{font-weight:400;letter-spacing:-.02em;text-align:left;margin-inline:0}
+.ipx-slide .center .statement,.ipx-slide .center .title{text-align:center}
+.ipx-slide .kicker{font:700 20px/1.2 var(--font-body);letter-spacing:0;text-transform:none;color:#0058ab}
+.ipx-slide .card .kicker{font-size:17px}
+.ipx-slide .card{background:transparent;border:0;border-top:3px solid #00d5d0;border-radius:0;box-shadow:none;padding:22px 4px 0;backdrop-filter:none}
+.ipx-slide .card:nth-child(3n+2){border-top-color:#feb100}
+.ipx-slide .card:nth-child(3n){border-top-color:#ff806e}
+.ipx-slide .card p{font-size:20px}
+.ipx-slide .chip{border-radius:2px;font:500 15px/1 var(--font-body);letter-spacing:0;text-transform:none;background:transparent}
+.ipx-slide .shot{border-radius:0;box-shadow:none;padding:0;border:1px solid var(--line2);background:#fff;color:#121a38}
+.ipx-slide .shot img{border-radius:0}
+.ipx-slide .shot figcaption{font:500 16px/1.4 var(--font-body);letter-spacing:0;text-transform:none;padding:8px 0}
+.ipx-slide .step>b{background:#121a38;color:#1db8f2;border:2px solid #1db8f2;box-shadow:none;font-family:var(--font-body);font-weight:700}
+.ipx-slide .timeline::before{background:#1db8f2;opacity:1;height:1.5px;top:20px}
+.ipx-slide .checks li::before{color:#00d5d0}
+.ipx-slide .amberbox{background:#121a38;color:#fff;border-radius:2px;padding:26px 34px;display:flex;align-items:center;gap:24px}
+.ipx-slide .amberbox .addr{font:700 44px/1 var(--font-display);color:#feb100;letter-spacing:-.01em;white-space:nowrap}
+.ipx-slide .amberbox .kicker{color:#7fd6f7}
+/* dark / blue / photo slides: the stage switches its colour tokens so the chrome stays readable */
+.ipx-slide,.ipx-slide.dark,.ipx-slide.photo{color:#fff;background:transparent}
+#ipx-stage{background:#121a38!important}
+#ipx-stage{background:#121a38;--fg:#fff;--muted:rgba(255,255,255,.78);--faint:rgba(255,255,255,.55);--line:rgba(255,255,255,.18);--line2:rgba(255,255,255,.35);--panel:transparent;--accent:#1db8f2}
+.ipx-slide .kicker{color:#7fd6f7}
+.ipx-slide .grad{color:#1db8f2}
+.ipx-slide.blue .grad{color:#7fd6f7}
+.ipx-slide.dark .card p.h3,.ipx-slide.dark .h3{color:#fff!important}
+.ipx-slide .bg{position:absolute;inset:0;z-index:-1}
+.ipx-slide .bg img,.ipx-slide .bg video{width:100%;height:100%;object-fit:cover;display:block}
+.ipx-slide .bg.cine::after{display:none}
+.ipx-slide .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,28,56,.55),rgba(6,28,56,.1))}
+.ipx-slide .wm{position:absolute;right:64px;bottom:58px;height:46px;width:auto}
+/* larger type for a shared screen */
+.ipx-slide .h2{font-size:96px}
+.ipx-slide .lead{font-size:42px}
+.ipx-slide p{font-size:32px}
+.ipx-slide .kicker{font-size:28px}
+.ipx-slide .card .kicker{font-size:24px}
+.ipx-slide .card .h3,.ipx-slide .step .h3,.ipx-slide .card p.h3{font-size:44px}
+.ipx-slide .card p,.ipx-slide .step p{font-size:30px}
+.ipx-slide .chip{font-size:26px;padding:12px 20px}
+.ipx-slide .checks li{font-size:38px}
+.ipx-slide .step>b{min-width:48px;height:48px;font-size:20px}
+.ipx-slide .timeline::before{top:24px}
+.ipx-slide .step{padding-top:68px}
+.ipx-slide .shot figcaption{font-size:26px}
+.ipx-slide .amberbox .addr{font-size:72px}
+.ipx-slide .amberbox .kicker{font-size:22px}
+</style>
+</head>
+<body>
+<div id="ipx-viewport"><div id="ipx-stage">
+<div class="ipx-ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="ipx-grid" aria-hidden="true"></div>
+<header class="ipx-top"><span class="ipx-brand"><img class="ipx-logo" alt="" hidden><span class="ipx-brand-name"></span></span><span class="ipx-where"></span></header>
+<div id="ipx-slides"></div>
+<nav class="ipx-dots" aria-label="Slides"></nav>
+<footer class="ipx-rail"><span class="ipx-nav"><button class="ipx-prev" aria-label="Previous slide">←</button><button class="ipx-next" aria-label="Next slide">→</button></span><span class="ipx-chapters"></span><span class="ipx-progress"><i></i></span><span class="ipx-count"></span></footer>
+</div></div>
+<script type="application/json" id="ipx-data">{"title": "StoryMotion", "live": false, "index": 0, "brand": {"tokens": "--bg:#ffffff;--fg:#121a38;--accent:#0058ab;--accent2:#1db8f2;--muted:color-mix(in srgb, #121a38 62%, #ffffff);--faint:color-mix(in srgb, #121a38 35%, #ffffff);--line:color-mix(in srgb, #121a38 13%, transparent);--line2:color-mix(in srgb, #121a38 22%, transparent);--panel:color-mix(in srgb, #ffffff 82%, #ffffff);--shadow:none;--glow:color-mix(in srgb, #0058ab 18%, transparent);--grad:#0058ab;--grad-soft:#eaf2fa;--on-accent:#ffffff;--font-display:\"Ubuntu\", \"Segoe UI\", system-ui, sans-serif;--font-body:\"Ubuntu\", \"Segoe UI\", system-ui, sans-serif;--font-mono:\"Ubuntu Mono\", \"Cascadia Mono\", Consolas, ui-monospace, monospace;--display-stretch:100%;--display-weight:400;color-scheme:light", "fontHref": null, "logoUrl": null, "showTitle": true, "showLabel": true}, "slides": [{"id": "t1", "title": "Your slides, in motion.", "status": "ready", "html": "\u003cdiv class=\"bg\">\u003cimg src=\"img/cover.jpg\" alt=\"\">\u003c/div>\n\u003cdiv class=\"stack\" style=\"gap:26px;max-width:1000px\">\n  \u003ch1 class=\"title\" style=\"font-size:156px;line-height:1.0;color:#fff\" data-reveal>Your slides,\u003cbr>in motion.\u003c/h1>\n  \u003cp class=\"lead\" style=\"color:#fff;font-size:48px;max-width:26ch\" data-reveal>Send us your content and your template. Get back a modern, animated presentation.\u003c/p>\n  \u003cp style=\"font:700 34px/1.3 var(--font-body);color:#fff\" data-reveal>StoryMotion · Phase 1 · managed service\u003c/p>\n  \u003cp style=\"font:400 34px/1.3 var(--font-body);color:#fff;margin-top:18px\" data-reveal>Khalil Abid\u003c/p>\n\u003c/div>\n\u003cimg class=\"wm\" src=\"img/capgemini-wordmark.png\" alt=\"Capgemini\">\n\u003cscript>slide.classList.add('photo');\u003c/script>", "chapter": "Intro"}, {"id": "p2", "title": "It works, but it does not move.", "status": "ready", "html": "\u003cdiv class=\"stack\" style=\"gap:34px\">\n  \u003cdiv data-reveal>\n    \u003cdiv class=\"kicker\">THE STARTING POINT\u003c/div>\n    \u003ch2 class=\"h2\" style=\"margin-top:14px\">It works. But it does not move, and it \u003cspan class=\"grad\">does not stand out.\u003c/span>\u003c/h2>\n  \u003c/div>\n  \u003cdiv class=\"cols-3 IPXID-g\">\n    \u003cfigure class=\"shot\" data-reveal=\"scale\">\u003cimg src=\"img/old-18.jpg\" alt=\"Old slide 18\">\u003cfigcaption>Data model\u003c/figcaption>\u003c/figure>\n    \u003cfigure class=\"shot\" data-reveal=\"scale\">\u003cimg src=\"img/old-6.jpg\" alt=\"Old slide 6\">\u003cfigcaption>Technical flow\u003c/figcaption>\u003c/figure>\n    \u003cfigure class=\"shot\" data-reveal=\"scale\">\u003cimg src=\"img/old-40.jpg\" alt=\"Old slide 40\">\u003cfigcaption>Method\u003c/figcaption>\u003c/figure>\n  \u003c/div>\n  \u003cp class=\"muted small\" data-reveal>Real slides from one of our PLM migration decks.\u003c/p>\n\u003c/div>\n\u003cstyle>.ipx-IPXID .IPXID-g{gap:28px}.ipx-IPXID .IPXID-g .shot img{max-height:280px}\u003c/style>", "chapter": "The problem"}, {"id": "m3", "title": "Meet StoryMotion.", "status": "ready", "html": "\u003cdiv class=\"stack\" style=\"gap:44px\">\n  \u003cdiv data-reveal>\n    \u003cdiv class=\"kicker\">WHAT IT IS\u003c/div>\n    \u003ch2 class=\"h2\" style=\"margin-top:14px\">Same content. Sent to StoryMotion. \u003cspan class=\"grad\">Back in 24 hours.\u003c/span>\u003c/h2>\n  \u003c/div>\n  \u003cdiv class=\"timeline\">\n    \u003cdiv class=\"step\" data-reveal=\"left\">\u003cb>01\u003c/b>\u003ch3 class=\"h3\">You bring\u003c/h3>\u003cp>Your content (PowerPoint, PDF or Word) and the template to use.\u003c/p>\u003c/div>\n    \u003cdiv class=\"step\" data-reveal=\"left\">\u003cb>02\u003c/b>\u003ch3 class=\"h3\">We transform\u003c/h3>\u003cp>The StoryMotion team turns it into a story that builds and moves.\u003c/p>\u003c/div>\n    \u003cdiv class=\"step\" data-reveal=\"left\">\u003cb>03\u003c/b>\u003ch3 class=\"h3\">You get\u003c/h3>\u003cp>An editable PowerPoint and an animated HTML version, in any browser.\u003c/p>\u003c/div>\n  \u003c/div>\n\u003c/div>", "chapter": "What it is"}, {"id": "c4", "title": "From an old slide to a new one.", "status": "ready", "html": "\u003cdiv class=\"bg cine\">\n  \u003cvideo muted playsinline preload=\"auto\" src=\"media/transform-18.mp4\">\u003c/video>\n  \u003cvideo muted playsinline preload=\"auto\" src=\"media/transform-6.mp4\">\u003c/video>\n\u003c/div>\n\u003cdiv class=\"IPXID-pills\">\n  \u003cbutton type=\"button\" data-i=\"0\">\u003cb>1\u003c/b> Data model\u003c/button>\n  \u003cbutton type=\"button\" data-i=\"1\">\u003cb>2\u003c/b> Technical flow\u003c/button>\n\u003c/div>\n\u003cstyle>\n.ipx-IPXID .bg.cine video{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}\n.ipx-IPXID .bg.cine video.on{opacity:1}\n.ipx-IPXID .IPXID-pills{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);display:flex;gap:14px;z-index:6}\n.ipx-IPXID .IPXID-pills button{display:flex;align-items:center;gap:12px;padding:12px 22px;border-radius:99px;border:1.5px solid rgba(255,255,255,.45);background:rgba(7,22,48,.55);color:#fff;font:500 22px/1 var(--font-body);cursor:pointer;backdrop-filter:blur(8px)}\n.ipx-IPXID .IPXID-pills button b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid #1db8f2;color:#1db8f2;font-size:16px}\n.ipx-IPXID .IPXID-pills button.on{background:#0058ab;border-color:#1db8f2}\n.ipx-IPXID .IPXID-pills button.on b{background:#1db8f2;color:#0b2a4a}\n\u003c/style>\n\u003cscript>\nvar vs=[].slice.call(slide.querySelectorAll('video')),bt=[].slice.call(slide.querySelectorAll('.IPXID-pills button')),cur=0,live=false;\nfunction show(i){cur=i;vs.forEach(function(v,k){v.classList.toggle('on',k===i);if(k!==i)try{v.pause();}catch(e){}});bt.forEach(function(b,k){b.classList.toggle('on',k===i);});\n var v=vs[i];try{v.currentTime=0;var r=v.play();if(r&&r.catch)r.catch(function(){});}catch(e){}}\nvs.forEach(function(v,k){v.addEventListener('ended',function(){if(live&&k===cur&&k\u003cvs.length-1)show(k+1);});});\nbt.forEach(function(b,k){b.addEventListener('click',function(e){e.stopPropagation();show(k);});});\nslide.addEventListener('click',function(){show(cur);});\nipx.onEnter(function(){live=true;show(0);return function(){live=false;vs.forEach(function(v){try{v.pause();}catch(e){}});};});\n\u003c/script>", "chapter": "Before / after"}, {"id": "r8", "title": "A whole product story, in motion.", "status": "ready", "html": "\u003cdiv class=\"bg cine\">\u003cvideo muted playsinline preload=\"auto\" src=\"media/ring.mp4\">\u003c/video>\u003c/div>\n\u003cdiv class=\"IPXID-k\">ANOTHER CASE\u003c/div>\n\u003cstyle>\n.ipx-IPXID .bg.cine{background:#020711}\n.ipx-IPXID .bg.cine video{object-fit:contain}\n.ipx-IPXID .IPXID-k{position:absolute;left:0;right:0;top:10px;text-align:center;font:700 22px/1 var(--font-body);letter-spacing:.34em;color:#feb100}\n\u003c/style>\n\u003cscript>\nvar v=slide.querySelector('video');\nfunction play(){try{v.currentTime=0;var r=v.play();if(r&&r.catch)r.catch(function(){});}catch(e){}}\nslide.addEventListener('click',play);\nipx.onEnter(function(){play();return function(){try{v.pause();}catch(e){}};});\n\u003c/script>", "chapter": "Another case"}, {"id": "b8", "title": "Something cooler.", "status": "ready", "html": "\u003cdiv class=\"stack\" style=\"gap:34px\">\n  \u003cdiv class=\"kicker\" data-reveal>Your turn\u003c/div>\n  \u003ch2 class=\"statement\" style=\"font-size:140px;line-height:1.0;color:#1db8f2;max-width:1344px\" data-reveal>You can also turn your presentation into something cooler.\u003c/h2>\n  \u003cp class=\"lead\" style=\"color:#fff;font-size:52px\" data-reveal>Just send us a request.\u003c/p>\n\u003c/div>", "chapter": "Get started"}, {"id": "h9", "title": "How to start", "status": "ready", "html": "\u003cdiv class=\"stack\" style=\"gap:34px\">\n  \u003cdiv data-reveal>\n    \u003cdiv class=\"kicker\">NO ACCOUNT · NO INSTALLATION · JUST AN EMAIL\u003c/div>\n    \u003ch2 class=\"h2\" style=\"margin-top:14px\">Send one email. \u003cspan class=\"grad\">We handle the rest.\u003c/span>\u003c/h2>\n  \u003c/div>\n  \u003cdiv class=\"amberbox\" data-reveal=\"scale\">\n    \u003csvg viewBox=\"0 0 24 24\" width=\"44\" height=\"44\" fill=\"none\" stroke=\"#7fd6f7\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\u003crect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/>\u003cpath d=\"M4 7l8 6 8-6\"/>\u003c/svg>\n    \u003cdiv class=\"stack\" style=\"gap:8px\">\u003cspan class=\"kicker\">SEND YOUR REQUEST TO\u003c/span>\u003cspan class=\"addr\">storymotion@piterion.com\u003c/span>\u003c/div>\n  \u003c/div>\n  \u003cdiv class=\"cols-4\">\n    \u003cdiv class=\"card\" data-reveal=\"scale\">\u003cdiv class=\"kicker\">01 · ATTACH\u003c/div>\u003cp class=\"h3\" style=\"color:var(--fg)\">Your inputs\u003c/p>\u003cp>PowerPoint, PDF or Word.\u003c/p>\u003c/div>\n    \u003cdiv class=\"card\" data-reveal=\"scale\">\u003cdiv class=\"kicker\">02 · NAME\u003c/div>\u003cp class=\"h3\" style=\"color:var(--fg)\">Your template\u003c/p>\u003cp>For example the Capgemini template.\u003c/p>\u003c/div>\n    \u003cdiv class=\"card\" data-reveal=\"scale\">\u003cdiv class=\"kicker\">03 · BRIEF\u003c/div>\u003cp class=\"h3\" style=\"color:var(--fg)\">A few lines\u003c/p>\u003cp>Audience, goal, slides, language, deadline.\u003c/p>\u003c/div>\n    \u003cdiv class=\"card\" data-reveal=\"scale\">\u003cdiv class=\"kicker\">04 · RECEIVE\u003c/div>\u003cp class=\"h3\" style=\"color:var(--fg)\">Ticket, then deck\u003c/p>\u003cp>Within 24h, 48h at peak.\u003c/p>\u003c/div>\n  \u003c/div>\n\u003c/div>\n\u003cscript>slide.classList.add('dark');\u003c/script>", "chapter": "Get started"}, {"id": "g10", "title": "What you get", "status": "ready", "html": "\u003cdiv class=\"stack\" style=\"gap:34px\">\n  \u003cdiv data-reveal>\n    \u003cdiv class=\"kicker\">THE DELIVERABLE\u003c/div>\n    \u003ch2 class=\"h2\" style=\"margin-top:14px\">Editable. Animated. \u003cspan class=\"grad\">Yours to adjust.\u003c/span>\u003c/h2>\n  \u003c/div>\n  \u003cdiv class=\"cols-3\" style=\"gap:22px\">\n    \u003cdiv class=\"card\" data-reveal=\"scale\">\u003cdiv class=\"h3\">Editable PowerPoint\u003c/div>\u003cp>A .pptx you can open and adjust. StoryMotion does not replace PowerPoint, it produces it.\u003c/p>\u003c/div>\n    \u003cdiv class=\"card\" data-reveal=\"scale\">\u003cdiv class=\"h3\">Animated HTML\u003c/div>\u003cp>Plays in any browser and can be shared as a single file.\u003c/p>\u003c/div>\n    \u003cdiv class=\"card\" data-reveal=\"scale\">\u003cdiv class=\"h3\">Your template\u003c/div>\u003cp>The look of your template is kept. Your pictures and diagrams are placed in the new design.\u003c/p>\u003c/div>\n    \u003cdiv class=\"card\" data-reveal=\"scale\">\u003cdiv class=\"h3\">Free, no limit\u003c/div>\u003cp>An internal tool, free for all Capgemini employees. No limit on requests.\u003c/p>\u003c/div>\n    \u003cdiv class=\"card\" data-reveal=\"scale\">\u003cdiv class=\"h3\">Need changes?\u003c/div>\u003cp>Reply to the same email with your ticket number.\u003c/p>\u003c/div>\n    \u003cdiv class=\"card\" data-reveal=\"scale\">\u003cdiv class=\"h3\">Safe\u003c/div>\u003cp>Your files are processed locally and internally, not sent to outside services.\u003c/p>\u003c/div>\n  \u003c/div>\n\u003c/div>", "chapter": "Get started"}, {"id": "r11", "title": "From request to self-service.", "status": "ready", "html": "\u003cdiv class=\"stack\" style=\"gap:44px\">\n  \u003cdiv data-reveal>\n    \u003cdiv class=\"kicker\">ROADMAP\u003c/div>\n    \u003ch2 class=\"h2\" style=\"margin-top:14px\">Today by email. \u003cspan class=\"grad\">From April 2027, do it yourself.\u003c/span>\u003c/h2>\n  \u003c/div>\n  \u003cdiv class=\"cols-2\" style=\"gap:28px\">\n    \u003cdiv class=\"card\" data-reveal=\"left\" style=\"gap:16px\">\u003cdiv class=\"kicker\">PHASE 1 · OCT 2026 → MAR 2027\u003c/div>\u003cdiv class=\"h3\" style=\"font-size:44px\">Managed service\u003c/div>\u003cul class=\"checks\">\u003cli>Send an email, we do the work\u003c/li>\u003cli>PLM community first\u003c/li>\u003cli>24h turnaround\u003c/li>\u003c/ul>\u003c/div>\n    \u003cdiv class=\"card\" data-reveal=\"left\" style=\"gap:16px;border-color:var(--accent)\">\u003cdiv class=\"kicker\">PHASE 2 · FROM APRIL 2027\u003c/div>\u003cdiv class=\"h3\" style=\"font-size:44px\">Self-service tool\u003c/div>\u003cul class=\"checks\">\u003cli>Open to all Capgemini employees\u003c/li>\u003cli>Import your material\u003c/li>\u003cli>Shape the story in a guided wizard\u003c/li>\u003cli>Export as PPT or animated HTML\u003c/li>\u003c/ul>\u003c/div>\n  \u003c/div>\n\u003c/div>", "chapter": "Roadmap"}, {"id": "z12", "title": "Send your first request today.", "status": "ready", "html": "\u003cdiv class=\"stack\" style=\"gap:34px;max-width:1344px\">\n  \u003ch2 class=\"statement\" style=\"font-size:150px;line-height:1.0;color:#fff\" data-reveal>Send your first request today.\u003c/h2>\n  \u003cdiv class=\"amberbox\" data-reveal=\"scale\">\u003cspan class=\"addr\" style=\"font-size:92px\">storymotion@piterion.com\u003c/span>\u003c/div>\n  \u003cdiv class=\"chips\" data-reveal>\u003cspan class=\"chip\" style=\"color:#fff\">Attach your files\u003c/span>\u003cspan class=\"chip\" style=\"color:#fff\">Name your template\u003c/span>\u003cspan class=\"chip\" style=\"color:#fff\">Add a short brief\u003c/span>\u003c/div>\n  \u003c/div>", "chapter": "Get started"}, {"id": "y13", "title": "Thank you.", "status": "ready", "html": "\u003cdiv class=\"bg\">\u003cimg src=\"img/cover.jpg\" alt=\"\">\u003c/div>\n\u003cdiv class=\"stack\" style=\"gap:30px;max-width:1344px\">\n  \u003ch2 class=\"statement\" style=\"font-size:190px;line-height:1.0;color:#fff\" data-reveal>Thank you.\u003c/h2>\n  \u003cp class=\"lead\" style=\"color:#fff;font-size:68px\" data-reveal>Questions?\u003c/p>\n  \u003cp style=\"font:700 64px/1.2 var(--font-body);color:#feb100\" data-reveal>storymotion@piterion.com\u003c/p>\n\u003c/div>\n\u003cimg class=\"wm\" src=\"img/capgemini-wordmark.png\" alt=\"Capgemini\">\n\u003cscript>slide.classList.add('photo');\u003c/script>", "chapter": "Thank you"}], "assets": {}}</script>
+
+<script>(function(){
+  var TOKEN = "IPXID";
+  var dataEl = document.getElementById("ipx-data");
+  var data = JSON.parse(dataEl.textContent);
+  var stage = document.getElementById("ipx-stage");
+  var slidesHost = document.getElementById("ipx-slides");
+  var dotsEl = document.querySelector(".ipx-dots");
+  var whereEl = document.querySelector(".ipx-where");
+  var countEl = document.querySelector(".ipx-count");
+  var chaptersEl = document.querySelector(".ipx-chapters");
+  var progressEl = document.querySelector(".ipx-progress i");
+  var brandEl = document.querySelector(".ipx-brand");
+  var brandNameEl = document.querySelector(".ipx-brand-name");
+  var logoEl = document.querySelector(".ipx-logo");
+  var fontLink = document.getElementById("ipx-font");
+  var live = !!data.live;
+  var order = [];          // slide ids in display order
+  var meta = {};           // id -> {title, chapter, status, html, error}
+  var assets = data.assets || {}; // asset id -> data: URL (original pictures)
+  var rendered = {};       // id -> {el, html, status, enter: [], cleanup: [], styles: [], scripts: []}
+  var cur = 0;
+  var editing = false;
+
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+  function fit(){
+    var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+  }
+  window.addEventListener("resize", fit);
+
+  // The real frame callback, kept even if the page swaps window.requestAnimationFrame
+  // later (the PowerPoint export replays slide scripts on a clock of its own).
+  var nextFrame = window.requestAnimationFrame.bind(window);
+
+  function runEnter(r){
+    (r.cleanup || []).forEach(function(fn){ try { fn(); } catch(e){} });
+    r.cleanup = [];
+    (r.enter || []).forEach(function(fn){
+      try { var c = fn(); if (typeof c === "function") r.cleanup.push(c); } catch(e){ console.error(e); }
+    });
+    countUp(r.el);
+  }
+
+  function countUp(el){
+    var nodes = el.querySelectorAll("[data-count]");
+    Array.prototype.forEach.call(nodes, function(n){
+      var target = parseFloat(n.getAttribute("data-count"));
+      if (isNaN(target)) return;
+      var dec = (String(n.getAttribute("data-count")).split(".")[1] || "").length;
+      var pre = n.getAttribute("data-prefix") || "", suf = n.getAttribute("data-suffix") || "";
+      if (!n.hasAttribute("data-ipx-final")) n.setAttribute("data-ipx-final", n.textContent);
+      var t0 = null, dur = 1100;
+      function frame(t){
+        if (t0 === null) t0 = t;
+        var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        n.textContent = pre + (target * e).toFixed(dec) + suf;
+        if (p < 1 && n.isConnected) requestAnimationFrame(frame);
+        else n.textContent = n.getAttribute("data-ipx-final") || (pre + target.toFixed(dec) + suf);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function pendingHtml(m, i){
+    var failed = m.status === "error";
+    return '<div class="ipx-spin"></div><p>' + (failed ? "Slide " + pad(i + 1) + " failed" : "Generating slide " + pad(i + 1)) +
+      '</p><h2>' + esc(m.title || "") + '</h2>' + (failed && m.error ? '<p style="text-transform:none;letter-spacing:0">' + esc(m.error) + '</p>' : '');
+  }
+
+  function render(id){
+    var m = meta[id], i = order.indexOf(id);
+    var r = rendered[id];
+    if (!r) {
+      r = rendered[id] = { el: document.createElement("section") };
+      r.el.setAttribute("data-ipx-id", id);
+      slidesHost.appendChild(r.el);
+    }
+    (r.cleanup || []).forEach(function(fn){ try { fn(); } catch(e){} });
+    r.enter = []; r.cleanup = []; r.scripts = [];
+    r.html = m.html; r.status = m.status;
+    r.el.removeAttribute("contenteditable");
+    if (m.status !== "ready" || !m.html) {
+      r.el.className = "ipx-slide ipx-pending" + (m.status === "error" ? " ipx-failed" : "");
+      r.el.innerHTML = pendingHtml(m, i);
+    } else {
+      // The AI scopes CSS, class names and keyframes with the IPXID token. Swap it
+      // for a per-render unique key everywhere (style, markup, script) so slides
+      // never collide, and so serialize() can reliably swap it back.
+      r.key = String(id).replace(/[^A-Za-z0-9_-]/g, "") + "-" + Math.random().toString(36).slice(2, 7);
+      r.el.className = "ipx-slide ipx-" + r.key;
+      var tpl = document.createElement("template");
+      tpl.innerHTML = m.html.split(TOKEN).join(r.key);
+      var frag = tpl.content;
+      Array.prototype.forEach.call(frag.querySelectorAll("script"), function(s){
+        r.scripts.push(s.textContent);
+        s.parentNode.removeChild(s);
+      });
+      r.el.innerHTML = "";
+      r.el.appendChild(frag);
+      fillAssets(r.el);
+      // Every slide moves: one without entrance effects (older decks, imports) gets
+      // a staggered entrance on its top-level blocks (not saved back; see serialize).
+      if (!r.el.querySelector("[data-reveal]")) {
+        Array.prototype.forEach.call(r.el.children, function(n){
+          if (n.tagName !== "STYLE") { n.setAttribute("data-reveal", ""); n.setAttribute("data-ipx-auto", ""); }
+        });
+      }
+      var k = 0;
+      Array.prototype.forEach.call(r.el.querySelectorAll("[data-reveal]"), function(n){
+        if (!n.style.getPropertyValue("--i")) { n.style.setProperty("--i", k); n.setAttribute("data-ipx-i", ""); }
+        k++;
+      });
+      var api = { onEnter: function(fn){ r.enter.push(fn); }, slide: r.el, id: id };
+      r.scripts.forEach(function(code){
+        try { new Function("slide", "ipx", code)(r.el, api); } catch(e){ console.error("slide " + id + " script:", e); }
+      });
+      fitSlide(r);
+    }
+    if (order[cur] === id) { activate(r, id); if (editing) setEditable(true); }
+  }
+
+  /**
+   * Show a slide and play its entrance. Reveal effects are CSS transitions keyed
+   * on .is-active, so the hidden start state must be committed first: a slide
+   * that becomes active in the same frame its content was inserted would appear
+   * already revealed (no animation on load, on generation or after an edit).
+   */
+  function activate(r, id){
+    r.el.classList.remove("is-active");
+    var token = r.activation = {};
+    void r.el.offsetWidth;
+    nextFrame(function(){
+      if (r.activation !== token || order[cur] !== id) return;
+      r.activation = null;
+      r.el.classList.add("is-active");
+      if (meta[id] && meta[id].status === "ready") runEnter(r);
+    });
+  }
+
+  /** Point <img data-ipx-asset="id"> at its original picture (once the asset has arrived). */
+  function fillAssets(el){
+    Array.prototype.forEach.call(el.querySelectorAll("img[data-ipx-asset]"), function(img){
+      var url = assets[img.getAttribute("data-ipx-asset")];
+      if (url && img.getAttribute("src") !== url) { img.setAttribute("src", url); img.addEventListener("load", function(){ var id = el.getAttribute("data-ipx-id"); if (rendered[id]) fitSlide(rendered[id]); }, { once: true }); }
+    });
+  }
+
+  /**
+   * Safety net for over-full slides: if the content is taller or wider than the
+   * slide's content box, zoom its top-level blocks down to fit (never clip).
+   */
+  function fitSlide(r){
+    if (!r || r.status !== "ready") return;
+    // Measuring switches reveal transitions off, which would cut a playing entrance
+    // short (fonts and pictures often finish loading mid-entrance): wait for it.
+    var playing = r.el.getAnimations ? r.el.getAnimations({ subtree: true }).filter(function(a){ return a.transitionProperty && a.playState === "running"; }) : [];
+    if (playing.length) {
+      Promise.all(playing.map(function(a){ return a.finished.catch(function(){}); })).then(function(){ if (rendered[r.el.getAttribute("data-ipx-id")] === r) fitSlide(r); });
+      return;
+    }
+    var kids = Array.prototype.filter.call(r.el.children, function(n){ return n.tagName !== "STYLE"; });
+    kids.forEach(function(n){
+      if (!n.hasAttribute("data-ipx-zoom")) return;
+      n.style.zoom = ""; n.removeAttribute("data-ipx-zoom");
+      if (!n.getAttribute("style")) n.removeAttribute("style");
+    });
+    r.el.classList.add("ipx-measure");
+    var h = r.el.scrollHeight - 240, w = r.el.scrollWidth - 256;
+    // scrollHeight misses content that overflows a nested box or sits in an
+    // overflow:hidden wrapper, so also measure the real painted extent of every block.
+    var sc = stage.getBoundingClientRect().width / 1600 || 1, top = Infinity, bot = -Infinity;
+    r.el.querySelectorAll("*").forEach(function(n){
+      if (n.tagName === "STYLE" || n.tagName === "SCRIPT") return;
+      var ps = getComputedStyle(n).position;
+      if (ps === "absolute" || ps === "fixed") return; // decorative layers must not shrink the slide
+      var b = n.getBoundingClientRect();
+      if (!b.width && !b.height) return;
+      if (b.top < top) top = b.top;
+      if (b.bottom > bot) bot = b.bottom;
+    });
+    if (bot > top) h = Math.max(h, (bot - top) / sc);
+    r.el.classList.remove("ipx-measure");
+    var f = Math.min(1, 660 / Math.max(h, 1), 1344 / Math.max(w, 1));
+    if (f >= 0.995) return;
+    var z = String(Math.max(0.5, f * 0.97));
+    kids.forEach(function(n){ n.style.zoom = z; n.setAttribute("data-ipx-zoom", ""); });
+  }
+
+  function chrome(){
+    brandNameEl.textContent = data.title || "";
+    dotsEl.innerHTML = "";
+    order.forEach(function(id, i){
+      var b = document.createElement("button");
+      b.className = (meta[id].status || "ready") + (i === cur ? " on" : "");
+      b.title = pad(i + 1) + " · " + (meta[id].title || "");
+      b.addEventListener("click", function(){ go(i); });
+      dotsEl.appendChild(b);
+    });
+    var m = meta[order[cur]] || {};
+    whereEl.innerHTML = m.chapter ? "<b>" + esc(m.chapter) + "</b>" : esc(m.title || "");
+    countEl.textContent = pad(cur + 1) + " / " + pad(order.length);
+    var chapters = [];
+    order.forEach(function(id){ var c = meta[id].chapter; if (c && chapters.indexOf(c) < 0) chapters.push(c); });
+    if (chapters.length > 1 && chapters.length <= 9) {
+      chaptersEl.style.display = ""; progressEl.parentNode.style.display = "none";
+      chaptersEl.innerHTML = chapters.map(function(c){ return '<span' + (c === m.chapter ? ' class="on"' : '') + '>' + esc(c) + '</span>'; }).join("");
+    } else {
+      chaptersEl.style.display = "none"; progressEl.parentNode.style.display = "";
+      progressEl.style.width = (order.length ? ((cur + 1) / order.length) * 100 : 0) + "%";
+    }
+  }
+
+  function go(i){
+    if (!order.length) return;
+    i = Math.max(0, Math.min(order.length - 1, i));
+    var prev = rendered[order[cur]];
+    if (prev && i !== cur) {
+      prev.el.classList.remove("is-active");
+      (prev.cleanup || []).forEach(function(fn){ try { fn(); } catch(e){} });
+      prev.cleanup = [];
+      if (editing) prev.el.removeAttribute("contenteditable");
+    }
+    var changed = i !== cur;
+    cur = i;
+    var r = rendered[order[cur]];
+    if (r && (changed || (!r.el.classList.contains("is-active") && !r.activation))) activate(r, order[cur]);
+    if (editing) setEditable(true);
+    chrome();
+    if (live && window.parent !== window) window.parent.postMessage({ source: "ipx-deck", type: "active", index: cur, id: order[cur] }, "*");
+  }
+
+  /** Apply brand tokens, font and logo (Brand panel edits arrive live). */
+  function applyBrand(b){
+    if (!b) return;
+    document.documentElement.setAttribute("style", b.tokens);
+    if (fontLink && b.fontHref && fontLink.getAttribute("href") !== b.fontHref) {
+      fontLink.setAttribute("href", b.fontHref);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ Object.keys(rendered).forEach(function(id){ fitSlide(rendered[id]); }); });
+    }
+    if (b.logoUrl) { logoEl.setAttribute("src", b.logoUrl); logoEl.hidden = false; brandEl.classList.add("has-logo"); }
+    else { logoEl.removeAttribute("src"); logoEl.hidden = true; brandEl.classList.remove("has-logo"); }
+    // Top bar labels (Brand panel → Top bar): the deck title and the slide's chapter / title.
+    brandNameEl.hidden = b.showTitle === false;
+    brandEl.style.visibility = b.showTitle === false && !b.logoUrl ? "hidden" : "";
+    whereEl.style.visibility = b.showLabel === false ? "hidden" : "";
+  }
+
+  function sync(next){
+    if (next.title != null) data.title = next.title;
+    if (next.brand) applyBrand(next.brand);
+    if (next.assets) { Object.keys(next.assets).forEach(function(k){ assets[k] = next.assets[k]; }); Object.keys(rendered).forEach(function(id){ fillAssets(rendered[id].el); }); }
+    var ids = next.slides.map(function(s){ return s.id; });
+    var activeId = order[cur];
+    Object.keys(rendered).forEach(function(id){
+      if (ids.indexOf(id) < 0) { var r = rendered[id]; (r.cleanup || []).forEach(function(fn){ try { fn(); } catch(e){} }); r.el.remove(); delete rendered[id]; delete meta[id]; }
+    });
+    order = ids;
+    next.slides.forEach(function(s){
+      var old = meta[s.id];
+      meta[s.id] = s;
+      var r = rendered[s.id];
+      if (!r || r.html !== s.html || r.status !== s.status || (s.status !== "ready" && (!old || old.title !== s.title || old.error !== s.error))) render(s.id);
+    });
+    order.forEach(function(id){ slidesHost.appendChild(rendered[id].el); });
+    var keep = order.indexOf(activeId);
+    if (typeof next.index === "number") go(next.index);
+    else go(keep >= 0 ? keep : Math.min(cur, order.length - 1));
+  }
+
+  function setEditable(on){
+    order.forEach(function(id, i){
+      var r = rendered[id];
+      if (!r) return;
+      if (on && i === cur && meta[id].status === "ready") r.el.setAttribute("contenteditable", "true");
+      else r.el.removeAttribute("contenteditable");
+    });
+  }
+
+  /** Clean fragment HTML for a slide (strips runtime state, restores its style/script source). */
+  function serialize(id){
+    var r = rendered[id];
+    if (!r || meta[id].status !== "ready") return meta[id] ? meta[id].html : null;
+    var c = r.el.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll("script"), function(n){ n.parentNode.removeChild(n); });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-ipx-zoom]"), function(n){
+      n.style.zoom = ""; n.removeAttribute("data-ipx-zoom");
+      if (!n.getAttribute("style")) n.removeAttribute("style");
+    });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-ipx-auto]"), function(n){
+      n.removeAttribute("data-reveal"); n.removeAttribute("data-ipx-auto");
+    });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-ipx-i]"), function(n){
+      n.style.removeProperty("--i"); n.removeAttribute("data-ipx-i");
+      if (!n.getAttribute("style")) n.removeAttribute("style");
+    });
+    Array.prototype.forEach.call(c.querySelectorAll("img[data-ipx-asset]"), function(n){ n.removeAttribute("src"); });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-ipx-final]"), function(n){
+      n.textContent = n.getAttribute("data-ipx-final"); n.removeAttribute("data-ipx-final");
+    });
+    var out = c.innerHTML.trim();
+    r.scripts.forEach(function(s){ out += "\n<script>" + s + "<\/script>"; });
+    return out.split(r.key).join(TOKEN);
+  }
+
+  window.ipx = {
+    go: go,
+    next: function(){ go(cur + 1); },
+    prev: function(){ go(cur - 1); },
+    sync: sync,
+    current: function(){ return { index: cur, id: order[cur] }; },
+    setEditing: function(on){ editing = !!on; document.body.classList.toggle("ipx-editing", editing); setEditable(editing); },
+    serialize: serialize,
+    serializeAll: function(){ return order.map(function(id){ return { id: id, html: serialize(id) }; }); }
+  };
+
+  document.addEventListener("keydown", function(e){
+    if (editing || e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key;
+    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey)) { e.preventDefault(); go(cur + 1); }
+    else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey)) { e.preventDefault(); go(cur - 1); }
+    else if (k === "Home") go(0);
+    else if (k === "End") go(order.length - 1);
+    else if (/^[1-9]$/.test(k)) go(Number(k) - 1);
+    else if (k === "f" || k === "F") { var el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(function(){}); else if (document.exitFullscreen) document.exitFullscreen(); }
+  });
+  document.querySelector(".ipx-prev").addEventListener("click", function(){ go(cur - 1); });
+  document.querySelector(".ipx-next").addEventListener("click", function(){ go(cur + 1); });
+
+  window.addEventListener("message", function(e){
+    var d = e.data;
+    if (!d || d.source !== "ipx-host") return;
+    if (d.type === "sync") sync(d.deck);
+    else if (d.type === "goto") go(d.index);
+    else if (d.type === "edit") window.ipx.setEditing(d.on);
+  });
+
+  fit();
+  // Web fonts change text metrics; re-check over-full slides once they load.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ Object.keys(rendered).forEach(function(id){ fitSlide(rendered[id]); }); });
+  sync({ title: data.title, slides: data.slides, brand: data.brand, index: data.index || 0 });
+  if (live && window.parent !== window) window.parent.postMessage({ source: "ipx-deck", type: "ready" }, "*");
+})();</script>
+</body>
+</html>

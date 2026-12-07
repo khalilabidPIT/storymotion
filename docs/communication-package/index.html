@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoryMotion: turn your presentation into something cooler</title>
+<meta name="description" content="Send us your slides and template. Get back an editable PowerPoint and an animated HTML presentation within 24 hours.">
+<style>
+@font-face{font-family:Ubuntu;font-weight:400;font-display:swap;src:url(fonts/ubuntu-400.woff2) format("woff2")}
+@font-face{font-family:Ubuntu;font-weight:500;font-display:swap;src:url(fonts/ubuntu-500.woff2) format("woff2")}
+@font-face{font-family:Ubuntu;font-weight:700;font-display:swap;src:url(fonts/ubuntu-700.woff2) format("woff2")}
+:root{
+  --navy:#121a38;--blue:#0058ab;--sky:#1db8f2;--teal:#00d5d0;--amber:#feb100;--coral:#ff806e;
+  --bg:#ffffff;--soft:#f3f6fb;--line:#dfe5f0;--text:#2a3145;--mute:#5b6478;
+  --radius:16px;--shadow:0 24px 60px -30px rgba(18,26,56,.35);
+  --font:Ubuntu,"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;font:400 18px/1.6 var(--font);color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;display:block}
+a{color:var(--blue)}
+h1,h2,h3{font-family:var(--font);color:var(--navy);line-height:1.12;margin:0}
+h2{font-size:clamp(30px,4.2vw,46px);font-weight:700;letter-spacing:-.015em}
+h3{font-size:22px;font-weight:700}
+p{margin:0 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.kicker{font:700 14px var(--font);letter-spacing:.22em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+.bars{display:flex;gap:8px;margin:18px 0 0}.bars b{display:block;width:52px;height:7px;border-radius:4px}
+.sec{padding:96px 0}.sec.soft{background:var(--soft)}
+.lead{font-size:20px;color:var(--mute);max-width:62ch}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:12px;border:2px solid transparent;font:700 17px var(--font);text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:focus-visible,.tab:focus-visible,summary:focus-visible,.copy:focus-visible,.cmp input:focus-visible+.knob{outline:3px solid var(--sky);outline-offset:3px}
+.btn.amber{background:var(--amber);color:var(--navy)}.btn.amber:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(254,177,0,.8)}
+.btn.ghost{border-color:rgba(255,255,255,.45);color:#fff}.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.btn.blue{background:var(--blue);color:#fff}.btn.blue:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(0,88,171,.7)}
+.btn.line{border-color:var(--line);color:var(--navy);background:#fff}.btn.line:hover{border-color:var(--blue)}
+.btn.sm{padding:10px 16px;font-size:15px;border-radius:10px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:50;background:rgba(18,26,56,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.08)}
+header .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font:700 21px var(--font);color:#fff;text-decoration:none;letter-spacing:-.01em}
+.brand i{width:12px;height:12px;border-radius:50%;background:linear-gradient(100deg,var(--blue),var(--sky));box-shadow:0 0 14px var(--sky)}
+nav{display:flex;gap:22px;margin-left:auto;font:500 15px var(--font)}
+nav a{color:#cdd6f2;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+nav a:hover,nav a.on{color:#fff;border-color:var(--sky)}
+header .btn{margin-left:8px}
+@media(max-width:980px){nav{display:none}header .btn{margin-left:auto}}
+
+/* hero */
+.hero{position:relative;background:var(--navy);color:#fff;overflow:hidden;padding:88px 0 96px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(130px);pointer-events:none}
+.hero::before{width:760px;height:760px;left:-220px;top:-300px;background:var(--blue);opacity:.8}
+.hero::after{width:620px;height:620px;right:-160px;bottom:-260px;background:var(--sky);opacity:.4}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;z-index:1}
+.hero h1{color:#fff;font-size:clamp(40px,5.6vw,72px);font-weight:400;letter-spacing:-.025em;line-height:1.05}
+.hero h1 b{font-weight:700;color:var(--sky)}
+.hero p.sub{font-size:21px;color:#d6def5;margin:26px 0 34px;max-width:46ch}
+.hero .cta{display:flex;flex-wrap:wrap;gap:14px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:34px;color:#b9c5ea;font-size:16px}
+.hero .meta span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);margin-right:10px}
+.vid{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 40px 100px -30px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.14);background:#000}
+.vid video{width:100%;aspect-ratio:16/9;object-fit:cover}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:40px}.hero{padding:56px 0 64px}}
+
+/* phases */
+.phases{background:#fff;border-bottom:1px solid var(--line)}
+.phases .wrap{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.ph{padding:26px 28px;display:flex;gap:18px;align-items:flex-start}
+.ph+.ph{border-left:1px solid var(--line)}
+.ph .n{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 18px var(--font);background:var(--soft);color:var(--blue)}
+.ph.now .n{background:var(--blue);color:#fff}
+.ph h3{font-size:18px}.ph p{margin:2px 0 0;font-size:16px;color:var(--mute)}
+.tag{display:inline-block;font:700 12px var(--font);letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:var(--amber);color:var(--navy);margin-left:8px;vertical-align:2px}
+@media(max-width:760px){.phases .wrap{grid-template-columns:1fr}.ph+.ph{border-left:0;border-top:1px solid var(--line)}}
+
+/* what */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:30px;box-shadow:var(--shadow)}
+.card .ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;margin-bottom:18px;color:#fff;font:700 20px var(--font)}
+.card p{color:var(--mute);margin:8px 0 0;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}
+.stat{padding:24px 28px;border-radius:var(--radius);background:var(--navy);color:#fff}
+.stat b{display:block;font:700 44px/1 var(--font);color:var(--amber);margin-bottom:6px}
+.stat span{color:#c6d0ee;font-size:16px}
+@media(max-width:860px){.grid3,.stats{grid-template-columns:1fr}}
+
+/* compare */
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin:34px 0 22px}
+.tab{padding:10px 18px;border-radius:99px;border:1px solid var(--line);background:#fff;font:500 15px var(--font);color:var(--navy);cursor:pointer}
+.tab[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.cmpwrap{display:grid;grid-template-columns:1fr 340px;gap:34px;align-items:start}
+.cmp{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);background:#fff;border:1px solid var(--line);user-select:none;touch-action:pan-y}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .old{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.cmp .line{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:var(--amber);box-shadow:0 0 18px rgba(254,177,0,.8)}
+.cmp .knob{position:absolute;top:50%;left:var(--x,50%);width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:var(--amber);color:var(--navy);display:grid;place-items:center;font:700 18px var(--font);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.lbl{position:absolute;top:14px;padding:6px 14px;border-radius:99px;font:700 13px var(--font);letter-spacing:.08em}
+.lbl.b{left:14px;background:var(--coral);color:var(--navy)}.lbl.a{right:14px;background:var(--blue);color:#fff}
+.cmpside h3{margin-bottom:10px}.cmpside p{color:var(--mute);font-size:17px}
+.cmpside .chg{display:grid;gap:12px;margin:18px 0 24px}
+.chg div{padding:14px 16px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:16px}
+.chg b{display:block;font:700 12px var(--font);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
+.chg .o b{color:#c0463a}.chg .n b{color:var(--blue)}
+@media(max-width:960px){.cmpwrap{grid-template-columns:1fr}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:44px 0 40px;counter-reset:s}
+.step{position:relative;padding:26px 22px 24px;border-radius:var(--radius);background:#fff;border:1px solid var(--line);counter-increment:s}
+.step::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font:700 18px var(--font);margin-bottom:14px}
+.step h3{font-size:19px;margin-bottom:6px}.step p{font-size:16px;color:var(--mute);margin:0}
+@media(max-width:960px){.steps{grid-template-columns:1fr 1fr}}@media(max-width:560px){.steps{grid-template-columns:1fr}}
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:26px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.code{position:relative;background:var(--navy);color:#e6ecff;border-radius:var(--radius);padding:26px 26px 22px;font:400 15.5px/1.7 "Ubuntu Mono",Consolas,monospace;white-space:pre-wrap;overflow:auto}
+.code .copy{position:absolute;right:14px;top:14px}
+.code .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;font-family:var(--font)}
+.vs{display:grid;gap:16px}
+.vs div{padding:22px 24px;border-radius:var(--radius);border:1px solid var(--line);background:#fff}
+.vs b{display:block;font:700 13px var(--font);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.vs .bad b{color:#c0463a}.vs .good{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,213,208,.14)}.vs .good b{color:#00828e}
+.vs p{margin:0;font-size:17px}
+
+/* use cases */
+.uc{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:44px}
+.uc .card{display:flex;flex-direction:column;gap:12px;padding:28px}
+.uc .num{font:700 14px var(--font);letter-spacing:.18em;color:var(--blue)}
+.uc dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}
+.uc dt{font-weight:700;color:var(--navy)}.uc dd{margin:0;color:var(--mute)}
+details.brief{border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
+details summary{cursor:pointer;font:700 16px var(--font);color:var(--blue);padding:4px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";float:right;font-size:22px;line-height:1}
+details[open] summary::after{content:"\2212"}
+details .txt{background:var(--soft);border-radius:12px;padding:16px 18px;margin:12px 0;font-size:16px;color:var(--text)}
+details .row{display:flex;gap:10px;flex-wrap:wrap}
+.uc .ex{font-size:15px;color:var(--mute)}
+@media(max-width:860px){.uc{grid-template-columns:1fr}}
+
+/* examples */
+.ex2{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:44px}
+.exc{display:block;text-decoration:none;color:inherit;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);transition:transform .2s}
+.exc:hover{transform:translateY(-4px)}
+.exc .th{position:relative;aspect-ratio:16/9;background:var(--navy)}.exc .th img{width:100%;height:100%;object-fit:cover}
+.exc .th span{position:absolute;right:14px;bottom:14px;background:var(--amber);color:var(--navy);font:700 14px var(--font);padding:7px 14px;border-radius:99px}
+.exc .bd{padding:22px 26px 26px}.exc h3{margin-bottom:6px}.exc p{margin:0;color:var(--mute);font-size:16.5px}
+.note{margin-top:22px;font-size:15px;color:var(--mute)}
+@media(max-width:860px){.ex2{grid-template-columns:1fr}}
+
+/* faq */
+.faq{max-width:860px;margin-top:40px}
+.faq details{border-bottom:1px solid var(--line);padding:6px 0}
+.faq summary{font-size:19px;padding:16px 0;color:var(--navy)}
+.faq details p{color:var(--mute);margin:0 0 16px;font-size:17px}
+
+/* contact */
+.contact{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.contact::before{content:"";position:absolute;width:640px;height:640px;border-radius:50%;background:var(--blue);filter:blur(130px);opacity:.75;right:-180px;top:-260px}
+.contact .wrap{position:relative;z-index:1}
+.contact h2{color:#fff}
+.mailbox{display:inline-block;margin:28px 0 8px;padding:22px 38px;border:3px solid var(--amber);border-radius:20px;background:rgba(18,26,56,.9);color:var(--amber);font:700 clamp(24px,4.4vw,50px)/1.1 var(--font);text-decoration:none;word-break:break-all;box-shadow:0 0 70px rgba(254,177,0,.25)}
+.mailbox:hover{box-shadow:0 0 90px rgba(254,177,0,.45)}
+.contact .list{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.contact .list div{padding:22px 24px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:17px;color:#dfe6fa}
+.contact .list b{display:block;color:#fff;font-size:18px;margin-bottom:4px}
+@media(max-width:860px){.contact .list{grid-template-columns:1fr}}
+footer{background:#0c1229;color:#9aa6cc;padding:34px 0;font-size:15px}
+footer .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:space-between}
+footer img{height:34px;width:auto}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:99px;font:500 16px var(--font);opacity:0;pointer-events:none;transition:.25s;z-index:99;border:1px solid var(--sky)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Capgemini template alignment: square corners, thin coloured rules, light Ubuntu headings, cover photo, wordmark */
+:root{--radius:2px;--shadow:none}
+h2{font-weight:400;letter-spacing:-.01em}h2 b,h2 strong{font-weight:700}
+h3{font-weight:500}
+.btn,.btn.sm,.tab,.tag,.lbl,.exc .th span,.toast,.chg div,.vs div,details .txt,.cmp,.exc,.stat,.code,.card,.step,.contact .list div,.mailbox,.vid{border-radius:2px}
+.card .ic{border-radius:2px}
+.step::before{border-radius:50%}
+.card,.step,.exc,.vs div{border:1px solid var(--line);border-top:3px solid var(--sky)}
+.grid3 .card:nth-child(1),.steps .step:nth-child(1),.uc .card:nth-child(3n+1),.ex2 .exc:nth-child(odd){border-top-color:var(--teal)}
+.grid3 .card:nth-child(2),.steps .step:nth-child(2),.uc .card:nth-child(3n+2){border-top-color:var(--amber)}
+.grid3 .card:nth-child(3),.steps .step:nth-child(3),.uc .card:nth-child(3n){border-top-color:var(--coral)}
+.steps .step:nth-child(4),.ex2 .exc:nth-child(even){border-top-color:var(--blue)}
+.vs .bad{border-top-color:var(--coral)}.vs .good{box-shadow:none;border-top-color:var(--teal)}
+.exc:hover{transform:none;border-color:var(--blue)}
+header.top{background:var(--navy);backdrop-filter:none}
+.brand{gap:16px}
+.brand img{height:30px;width:auto}
+.brand .sep{width:1px;height:28px;background:rgba(255,255,255,.35)}
+.brand span{font:500 20px var(--font);letter-spacing:0}
+.hero{background:var(--navy) url(img/cover.jpg) center/cover no-repeat}
+.hero::before{inset:0;width:auto;height:auto;left:0;top:0;border-radius:0;filter:none;opacity:1;background:linear-gradient(90deg,rgba(18,26,56,.92) 0%,rgba(18,26,56,.78) 45%,rgba(18,26,56,.35) 100%)}
+.hero::after{display:none}
+.hero h1{font-weight:400}
+.hero .vid{box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.contact{background:var(--navy) url(img/cover.jpg) center/cover no-repeat}
+.contact::before{inset:0;width:auto;height:auto;right:0;top:0;border-radius:0;filter:none;opacity:1;background:linear-gradient(180deg,rgba(18,26,56,.9),rgba(18,26,56,.8))}
+.mailbox{border-width:2px}
+.contact .list div{background:rgba(18,26,56,.55)}
+.bars b{border-radius:0}
+footer .brandline{display:flex;align-items:center;gap:16px}
+footer .brandline .sep{width:1px;height:28px;background:rgba(255,255,255,.3)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/capgemini-wordmark.png" alt="Capgemini"><span class="sep"></span><span>StoryMotion</span></a>
+    <nav aria-label="Sections">
+      <a href="#what">What is it</a>
+      <a href="#before-after">Before / after</a>
+      <a href="#get-started">How to start</a>
+      <a href="#use-cases">Use cases</a>
+      <a href="#examples">Examples</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn amber sm" data-mail href="mailto:storymotion@piterion.com">Send a request</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="kicker" style="color:var(--amber)">For the PLM community</div>
+      <h1>Turn your presentation into something <b>cooler.</b></h1>
+      <p class="sub">Send us your slides and your template. You get back an editable PowerPoint and an animated HTML presentation, within 24 hours.</p>
+      <div class="cta">
+        <a class="btn amber" data-mail href="mailto:storymotion@piterion.com">Send your request</a>
+        <a class="btn ghost" href="#video">Watch the intro video</a>
+      </div>
+      <div class="meta"><span>Editable PPTX + animated HTML</span><span>Back within 24h</span><span>No tool to learn</span></div>
+    </div>
+    <div class="vid" id="video">
+      <video controls preload="metadata" poster="media/poster.jpg" playsinline>
+        <source src="media/storymotion-intro.mp4" type="video/mp4">
+        Your browser cannot play this video. <a href="media/storymotion-intro.mp4">Download it</a>.
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="phases" aria-label="Rollout">
+  <div class="wrap">
+    <div class="ph now"><div class="n">1</div><div><h3>Managed service <span class="tag">Now</span></h3><p>Until March 2027. Email your request, the StoryMotion team builds it for you.</p></div></div>
+    <div class="ph"><div class="n">2</div><div><h3>Self-service tool</h3><p>From April 2027, for all Capgemini employees: import, shape the story, export.</p></div></div>
+  </div>
+</section>
+
+<section class="sec" id="what">
+  <div class="wrap">
+    <div class="kicker">What is StoryMotion?</div>
+    <h2>Hours lost on slides that still look a decade old.</h2>
+    <div class="bars"><b style="background:var(--teal)"></b><b style="background:var(--amber)"></b><b style="background:var(--coral)"></b></div>
+    <p class="lead" style="margin-top:26px">Every week we rebuild static, text-heavy PowerPoints by hand. StoryMotion turns your existing material into a modern, animated presentation, on your template, with your content.</p>
+    <div class="grid3">
+      <div class="card"><div class="ic" style="background:var(--blue)">1</div><h3>Bring what you have</h3><p>PowerPoint, PDF or Word. Send it with the template you want to use.</p></div>
+      <div class="card"><div class="ic" style="background:var(--sky)">2</div><h3>We reshape the story</h3><p>Dense text, screenshots and diagrams become a clear, animated flow. Your content stays yours.</p></div>
+      <div class="card"><div class="ic" style="background:var(--teal);color:var(--navy)">3</div><h3>Get two formats back</h3><p>An editable PowerPoint, and an animated HTML presentation you can open in any browser.</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>24h</b><span>standard turnaround</span></div>
+      <div class="stat"><b>48h</b><span>at peak demand</span></div>
+      <div class="stat"><b>PPTX + HTML</b><span>editable and animated</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec soft" id="before-after">
+  <div class="wrap">
+    <div class="kicker">Before and after</div>
+    <h2>Same content. New design. Real slides.</h2>
+    <p class="lead" style="margin-top:18px">These slides come from a real PLM migration deck. Drag the handle to compare the original PowerPoint with the StoryMotion version.</p>
+    <div class="tabs" role="tablist" aria-label="Choose a slide"></div>
+    <div class="cmpwrap">
+      <div class="cmp" id="cmp" style="--x:50%">
+        <img class="new" id="imgNew" alt="StoryMotion version of the slide">
+        <img class="old" id="imgOld" alt="Original PowerPoint slide">
+        <span class="lbl b">BEFORE</span><span class="lbl a">AFTER</span>
+        <div class="line"></div><div class="knob" aria-hidden="true">&#8596;</div>
+        <input type="range" min="0" max="100" value="50" id="rng" aria-label="Compare before and after">
+      </div>
+      <div class="cmpside">
+        <h3 id="cTitle"></h3>
+        <div class="chg">
+          <div class="o"><b>Before</b><span id="cOld"></span></div>
+          <div class="n"><b>After</b><span id="cNew"></span></div>
+        </div>
+        <p>The finished slide is animated. See it move in the example decks below.</p>
+        <a class="btn blue sm" href="#examples">Open the animated decks</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="get-started">
+  <div class="wrap">
+    <div class="kicker">How to start</div>
+    <h2>One email. That is all it takes.</h2>
+    <p class="lead" style="margin-top:18px">No account and no installation. Write to <a href="mailto:storymotion@piterion.com" data-mail><strong>storymotion@piterion.com</strong></a>.</p>
+    <div class="steps">
+      <div class="step"><h3>Attach your inputs</h3><p>PowerPoint, PDF or Word. Anything the deck should be based on.</p></div>
+      <div class="step"><h3>Name the template</h3><p>Name it in the email, or attach it, for example the Capgemini template.</p></div>
+      <div class="step"><h3>Add a short brief</h3><p>Audience, goal, number of slides, language, deadline.</p></div>
+      <div class="step"><h3>Receive your deck</h3><p>You get a ticket number first, then your deck within 24 hours (48 at peak).</p></div>
+    </div>
+    <div class="two">
+      <div class="code" id="tpl"><button class="btn line sm copy" data-copy="#tplText" type="button">Copy</button><span id="tplText">Subject: StoryMotion request - &lt;short title&gt;
+
+Hello StoryMotion team,
+
+Audience: &lt;who will see this&gt;
+Goal: &lt;what the deck should achieve / the decision it supports&gt;
+Template: &lt;Capgemini template / attached&gt;
+Slides: &lt;approximate number, or "your suggestion"&gt;
+Language: &lt;English / French / ...&gt;
+Needed by: &lt;date&gt;
+Keep as is or avoid: &lt;optional&gt;
+
+Inputs attached: &lt;list of files&gt;
+
+Thank you</span>
+        <div class="acts"><a class="btn amber sm" data-mail data-body="tpl" href="mailto:storymotion@piterion.com">Open in my email</a></div>
+      </div>
+      <div class="vs">
+        <div class="bad"><b>Incomplete request</b><p>"Please make this look better", with one file attached.</p></div>
+        <div class="good"><b>Good request</b><p>"Customer workshop, 45 min, 58 slides. Goal: present the migration accelerator and its AI features. Capgemini template. Attached: the current PPTX. Keep the architecture diagrams recognisable."</p></div>
+        <p style="font-size:16px;color:var(--mute);margin:0">Attach the real source documents. We do not invent figures: anything missing is marked as a placeholder.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec soft" id="use-cases">
+  <div class="wrap">
+    <div class="kicker">Use cases and prompt examples</div>
+    <h2>Five PLM situations, each with a brief you can reuse.</h2>
+    <div class="uc" id="ucGrid"></div>
+  </div>
+</section>
+
+<section class="sec" id="examples">
+  <div class="wrap">
+    <div class="kicker">Example StoryMotions</div>
+    <h2>Open them. Click through. Watch them move.</h2>
+    <p class="lead" style="margin-top:18px">Two real decks, built with StoryMotion. Use the arrow keys or the on-screen buttons to move between slides.</p>
+    <div class="ex2">
+      <a class="exc" href="decks/connect-2-0-migration-accelerator.html" target="_blank" rel="noopener">
+        <div class="th"><img src="img/new-18.jpg" alt="Connect 2.0 Migration Accelerator, data model as knowledge graph slide"><span>Open the animated deck</span></div>
+        <div class="bd"><h3>Connect 2.0 Migration Accelerator</h3><p>58 slides. Migration pipelines, knowledge graph, AI assistant. Built from a 59-slide PowerPoint.</p></div>
+      </a>
+      <a class="exc" href="decks/knowledge-graph-for-datamodels.html" target="_blank" rel="noopener">
+        <div class="th"><img src="img/new-25.jpg" alt="Knowledge Graph for Data Models, competency questions slide"><span>Open the animated deck</span></div>
+        <div class="bd"><h3>Knowledge Graph for Data Models</h3><p>18 slides. A data-model explainer: graph, search, release comparison, mapping.</p></div>
+      </a>
+    </div>
+    <p class="note">Both decks open in a new tab and are self-contained files.</p>
+  </div>
+</section>
+
+<section class="sec soft" id="faq">
+  <div class="wrap">
+    <div class="kicker">FAQ</div>
+    <h2>Quick answers</h2>
+    <div class="faq">
+      <details><summary>Who can use it?</summary><p>For now, the PLM community. From April 2027 the self-service tool opens to all Capgemini employees.</p></details>
+      <details><summary>How do I request a deck?</summary><p>Email storymotion@piterion.com with your inputs, the template and a short brief. The steps are in "How to start" above.</p></details>
+      <details><summary>How long does it take?</summary><p>Within 24 hours. Up to 48 hours when demand is high. You first receive a ticket number.</p></details>
+      <details><summary>Is there a limit on requests?</summary><p>No.</p></details>
+      <details><summary>What do I get back?</summary><p>An editable PowerPoint and an animated HTML version.</p></details>
+      <details><summary>Can I edit the result?</summary><p>Yes. The PowerPoint is editable in PowerPoint. The HTML plays in any browser and can be shared as a single file.</p></details>
+      <details><summary>Which inputs can I send?</summary><p>PowerPoint, PDF and Word.</p></details>
+      <details><summary>Can you use our template?</summary><p>Yes. Name it or attach it in your email.</p></details>
+      <details><summary>Will my diagrams and screenshots survive?</summary><p>Yes. Your original pictures are kept and placed in the new design. See slide 18 in the before/after comparison.</p></details>
+      <details><summary>Is there a cost?</summary><p>No. StoryMotion is an internal tool, free for all Capgemini employees.</p></details>
+      <details><summary>What if I need changes?</summary><p>Reply to the same email with your ticket number and tell us what to change.</p></details>
+      <details><summary>Is my content safe?</summary><p>Yes. Your files are processed locally and internally. They are not sent to outside services.</p></details>
+      <details><summary>What changes in April 2027?</summary><p>You will be able to do it yourself: import your material, shape the story in a guided wizard, and export as PPT or animated HTML.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="sec contact" id="contact">
+  <div class="wrap">
+    <div class="kicker" style="color:var(--amber)">Contact and support</div>
+    <h2>Send your first request today.</h2>
+    <a class="mailbox" data-mail href="mailto:storymotion@piterion.com">storymotion@piterion.com</a>
+    <div class="list">
+      <div><b>Follow up on a request</b>Reply to the confirmation email and quote your ticket number.</div>
+      <div><b>Your feedback</b>Reply to the delivery email with what worked and what did not.</div>
+      <div><b>Coming in April 2027</b>The self-service tool for all Capgemini employees.</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brandline"><img src="img/capgemini-wordmark.png" alt="Capgemini"><span class="sep"></span><span>StoryMotion</span></span>
+    <span>Phase 1: managed service, until March 2027</span>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var MAIL="storymotion@piterion.com";
+  var TEMPLATE=document.getElementById("tplText").textContent;
+
+  function mailHref(subject,body){
+    return "mailto:"+MAIL+"?subject="+encodeURIComponent(subject)+(body?"&body="+encodeURIComponent(body):"");
+  }
+  document.querySelectorAll("[data-mail]").forEach(function(a){
+    if(a.dataset.body==="tpl"){a.href=mailHref("StoryMotion request",TEMPLATE.replace(/^Subject:.*\n\n/,""));}
+    else if(!a.dataset.brief){a.href=mailHref("StoryMotion request");}
+  });
+
+  var toast=document.getElementById("toast"),tt;
+  function say(m){toast.textContent=m;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}
+  function copyText(s){
+    if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(s)}
+    return new Promise(function(res,rej){var t=document.createElement("textarea");t.value=s;t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();try{document.execCommand("copy")?res():rej()}catch(e){rej(e)}document.body.removeChild(t)});
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("[data-copy]");if(!b)return;
+    var el=document.querySelector(b.dataset.copy);
+    copyText(el.textContent.trim()).then(function(){say("Copied")},function(){say("Select the text and copy it")});
+  });
+
+  /* before / after */
+  var SLIDES=[
+    {n:18,t:"Data model as a knowledge graph",o:"A static screenshot with a red box and an arrow.",a:"A living graph canvas: a focused view and the full network."},
+    {n:6,t:"Pre-importer: PLM XML to intermediate file",o:"Raw XML snippets joined by blue arrows.",a:"Input, mapping rules and output, traced step by step."},
+    {n:40,t:"Spec Kit, a reviewed workflow",o:"A paragraph of text and a speech bubble.",a:"A numbered timeline with cards that appear one by one."},
+    {n:22,t:"AI anomaly detection with a human in the loop",o:"Two dense tables and a footer line.",a:"Four steps and live count bars."},
+    {n:25,t:"Competency questions",o:"Three small screenshots.",a:"One query panel: ask in plain language, see the answer as a graph."},
+    {n:32,t:"Knowledge graph layers from documents",o:"A flat diagram.",a:"A layered view that builds up."}
+  ];
+  var tabs=document.querySelector(".tabs"),cmp=document.getElementById("cmp"),rng=document.getElementById("rng");
+  var imgOld=document.getElementById("imgOld"),imgNew=document.getElementById("imgNew");
+  function pick(i){
+    var s=SLIDES[i];
+    imgOld.src="img/old-"+s.n+".jpg";imgNew.src="img/new-"+s.n+".jpg";
+    document.getElementById("cTitle").textContent=s.t;
+    document.getElementById("cOld").textContent=s.o;document.getElementById("cNew").textContent=s.a;
+    [].forEach.call(tabs.children,function(b,k){b.setAttribute("aria-selected",k===i?"true":"false");b.tabIndex=k===i?0:-1});
+    setX(50);
+  }
+  function setX(v){cmp.style.setProperty("--x",v+"%");rng.value=v}
+  SLIDES.forEach(function(s,i){
+    var b=document.createElement("button");b.type="button";b.className="tab";b.setAttribute("role","tab");
+    b.textContent=["Knowledge graph","Pre-importer","Spec Kit","Anomaly detection","Competency questions","Document layers"][i];
+    b.addEventListener("click",function(){pick(i)});tabs.appendChild(b);
+  });
+  rng.addEventListener("input",function(){setX(rng.value)});
+  pick(0);
+
+  /* use cases */
+  var UC=[
+    {t:"PLM migration programme and technical solution",i:"Your current PowerPoint of the solution, architecture and pipeline slides",g:"An animated deck where pipelines, data flows and monitoring screens come alive",e:"Connect 2.0 Migration Accelerator",
+     b:"Customer workshop, 45 minutes. Goal: show how the migration accelerator works and its AI add-ons. Capgemini template. Keep the architecture diagrams recognisable."},
+    {t:"Data model and knowledge graph explainer",i:"Technical slides or documents describing the model",g:"An explorable graph, with before/after, search and release comparison",e:"Knowledge Graph for Data Models",
+     b:"Mixed technical and business audience, 18 slides. Goal: they understand what a knowledge graph adds to data-model analysis. Show the graph, not only describe it."},
+    {t:"AI tool or product showcase",i:"Product slides, screenshots or logs of real examples",g:"Challenge, solution, how it works, value, then guided use-case walkthroughs",e:"Connect 2.0 Assistant section of the Connect 2.0 deck",
+     b:"Customer meeting, 10 minutes. Structure: the challenge, the solution, how it works, the added value, then 2 or 3 worked examples."},
+    {t:"Method or workflow explainer",i:"A process description and one worked example",g:"A step-by-step animated sequence",e:"Spec Kit slides of the Connect 2.0 deck",
+     b:"Team onboarding, 5 slides. Goal: everyone understands the four steps and what is reviewed at each one."},
+    {t:"Community or practice update",i:"Last session's deck, the new agenda, news items",g:"One consistent deck for a recurring session such as a townhall",e:"A monthly practice townhall deck",
+     b:"Monthly townhall, about 40 slides. Same template as last month. Agenda: about us, business status, a good-to-know topic, administration, questions."}
+  ];
+  var grid=document.getElementById("ucGrid");
+  UC.forEach(function(u,k){
+    var c=document.createElement("article");c.className="card";
+    c.innerHTML='<div class="num">0'+(k+1)+'</div><h3></h3><dl><dt>You send</dt><dd class="i"></dd><dt>You get</dt><dd class="g"></dd></dl><p class="ex"></p>'+
+      '<details class="brief"><summary>Suggested brief for your email</summary><div class="txt"></div><div class="row"><button type="button" class="btn line sm" data-act="copy">Copy brief</button><a class="btn amber sm" data-act="mail" data-brief="1" href="#">Open in my email</a></div></details>';
+    c.querySelector("h3").textContent=u.t;c.querySelector(".i").textContent=u.i;c.querySelector(".g").textContent=u.g;
+    c.querySelector(".ex").textContent="Example: "+u.e;
+    c.querySelector(".txt").textContent=u.b;
+    c.querySelector("[data-act=mail]").href=mailHref("StoryMotion request - "+u.t,u.b+"\n\nTemplate: <Capgemini template / attached>\nNeeded by: <date>\nInputs attached: <list of files>");
+    c.querySelector("[data-act=copy]").addEventListener("click",function(){copyText(u.b).then(function(){say("Copied")},function(){say("Select the text and copy it")})});
+    grid.appendChild(c);
+  });
+
+  /* active nav */
+  var links=[].slice.call(document.querySelectorAll("nav a"));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute("href"))});
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id)})}})},{rootMargin:"-45% 0px -50% 0px"});
+    secs.forEach(function(s){io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>

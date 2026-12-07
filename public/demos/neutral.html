@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northwind &mdash; Platform move &middot; Light</title>
+<meta name="description" content="Northwind platform migration: executive briefing in the light Executive style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   Northwind Light: the Executive (CrossLync) design language on a light ground.
+   Ground: cool paper white. Ink: deep navy. Accent: blue → violet, teal second.
+   Type: Geist (headlines + body) · Geist Mono (kickers, labels, rail).
+   Stage: fixed 1600×900, scaled to fit.
+   ========================================================================== */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#f6f8fb; --bg2:#eef2f7; --panel:#ffffff;
+  --ink:#0b1b2b; --ink2:#2a3d52; --muted:#5d6f84; --faint:#94a3b4; --dim:#9fb0c3;
+  --line:rgba(11,27,43,.09); --line2:rgba(11,27,43,.16);
+  --blue:#0b84e0; --blue2:#3a9cf0; --violet:#6b4ee6; --violet2:#5a6cf0; --teal:#0f9e8a;
+  --warn:#d9480f;
+  --grad:linear-gradient(90deg,#0b84e0,#6b4ee6);
+  --f:"Geist","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono","JetBrains Mono","Cascadia Mono",Consolas,ui-monospace,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;overflow:hidden;background:
+  radial-gradient(900px 600px at 82% 30%,rgba(11,132,224,.08),transparent 65%),
+  radial-gradient(700px 500px at 10% 100%,rgba(107,78,230,.06),transparent 60%),var(--bg)}
+/* faint dotted floor that drifts */
+#stage::before{content:"";position:absolute;inset:-40px;background-image:radial-gradient(rgba(11,27,43,.10) 1px,transparent 1.2px);background-size:28px 28px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 55%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 55%,#000 100%);animation:floor 40s linear infinite;pointer-events:none}
+@keyframes floor{to{transform:translateY(28px)}}
+
+/* ---------- Chrome ---------- */
+.top{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font:600 15px/1 var(--f);letter-spacing:-.01em}
+.brand i{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue);display:grid;place-items:center;box-shadow:0 0 12px rgba(11,132,224,.35)}
+.brand i::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.where{font:500 12px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.where b{color:var(--ink);font-weight:600}
+.eq{display:flex;gap:3px;align-items:center;height:18px}
+.eq span{width:3px;border-radius:2px;background:var(--ink2);animation:eq 1.2s ease-in-out infinite}
+.eq span:nth-child(1){height:8px}.eq span:nth-child(2){height:16px;animation-delay:.2s}.eq span:nth-child(3){height:11px;animation-delay:.4s}.eq span:nth-child(4){height:14px;animation-delay:.1s}
+@keyframes eq{50%{transform:scaleY(.45)}}
+
+.rail{position:absolute;left:96px;right:96px;bottom:118px;display:flex;align-items:center;gap:28px;z-index:5}
+.rail span{font:600 15px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--dim);transition:color .5s ease;white-space:nowrap}
+.rail span.on{color:var(--ink)}
+.rail hr{flex:1;border:0;height:1px;background:var(--line2);margin:0}
+.rail .ul{position:absolute;bottom:-12px;height:2px;background:var(--grad);border-radius:2px;transition:left .6s var(--ease),width .6s var(--ease)}
+
+.foot{position:absolute;left:48px;right:48px;bottom:30px;display:flex;align-items:center;justify-content:space-between;z-index:5}
+.dots{display:flex;gap:4px}
+.dots button{width:28px;height:28px;border:0;background:none;border-radius:6px;font:600 10px/1 var(--mono);color:var(--faint);transition:color .2s ease,background .2s ease}
+.dots button:hover{color:var(--ink);background:var(--bg2)}
+.dots button[aria-current="true"]{color:var(--teal)}
+.nav{display:flex;align-items:center;gap:14px}
+.nav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);display:grid;place-items:center;box-shadow:0 6px 18px -10px rgba(11,27,43,.35);transition:transform .2s ease,border-color .2s ease}
+.nav button:hover{transform:translateY(-2px);border-color:var(--blue)}
+.nav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.count{font:600 14px/1 var(--mono);letter-spacing:.12em;color:var(--muted)}
+.count b{color:var(--ink)}
+.hint{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+
+/* ---------- Slides & shared type ---------- */
+.slide{position:absolute;inset:64px 0 170px;padding:0 96px;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.slide.on{opacity:1;pointer-events:auto}
+.slide > *{min-width:0}
+.kicker{margin:0 0 26px;font:600 15px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.kicker b{color:var(--blue);font-weight:600}
+h1,h2{margin:0;font-weight:700;letter-spacing:-.035em;line-height:1.02;color:var(--ink)}
+h1{font-size:84px}
+h2{font-size:72px}
+.dim{color:var(--dim)}
+.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sub{margin:28px 0 0;max-width:34em;font-size:21px;line-height:1.5;color:var(--muted)}
+.panel{background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 60px -36px rgba(11,40,80,.35),0 0 0 1px rgba(255,255,255,.6) inset;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lbl{font:600 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+
+/* Entrance: fade + rise + blur→sharp, staggered by --i */
+.r{opacity:0;transform:translateY(24px);filter:blur(6px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s ease;transition-delay:calc(var(--i,0) * 120ms)}
+.slide.on .r{opacity:1;transform:none;filter:none}
+
+/* ---------- 1 · Title: glowing core ---------- */
+.core{position:relative;height:560px}
+.core .orb{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0,#8fd0ff 22%,#0b84e0 58%,#5a4ee6 100%);box-shadow:0 0 60px rgba(11,132,224,.45),0 0 140px rgba(107,78,230,.25);animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06);box-shadow:0 0 80px rgba(11,132,224,.55),0 0 180px rgba(107,78,230,.3)}}
+.core .ring{position:absolute;left:50%;top:50%;border-radius:50%;border:1.5px solid rgba(11,132,224,.35)}
+.core .ring.a{width:300px;height:300px;margin:-150px 0 0 -150px;border-style:dashed;animation:spin 26s linear infinite}
+.core .ring.b{width:430px;height:430px;margin:-215px 0 0 -215px;border-color:rgba(107,78,230,.28);animation:spin 38s linear infinite reverse}
+.core .ring.c{width:540px;height:540px;margin:-270px 0 0 -270px;border-color:rgba(11,27,43,.08)}
+.core .ring.a::after,.core .ring.b::after{content:"";position:absolute;top:-5px;left:50%;width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px var(--blue)}
+.core .ring.b::after{background:var(--violet);box-shadow:0 0 10px var(--violet)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card-f{position:absolute;width:150px;height:92px;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;animation:drift 9s ease-in-out infinite alternate}
+.card-f i{display:block;height:6px;border-radius:3px;background:var(--bg2)}
+.card-f i:first-child{width:55%;background:linear-gradient(90deg,rgba(11,132,224,.5),rgba(107,78,230,.4))}
+.card-f i:nth-child(3){width:70%}
+@keyframes drift{to{transform:translate(8px,-14px)}}
+
+/* ---------- 2 · Mapping ---------- */
+.map{padding:30px 32px}
+.map-head{display:flex;justify-content:space-between;margin-bottom:22px}
+.map-row{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;margin-bottom:14px}
+.map-row:last-of-type{margin-bottom:0}
+.box{height:50px;display:grid;place-items:center;border-radius:8px;font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.box.src{background:var(--bg2);border:1px solid var(--line2);color:var(--ink2)}
+.box.dst{background:#fff;border:1px solid rgba(11,132,224,.35);color:var(--blue);box-shadow:0 8px 24px -16px rgba(11,132,224,.7)}
+.link{position:relative;height:2px;background:var(--line2)}
+.link::before{content:"";position:absolute;inset:0;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease);transition-delay:calc(var(--i,0) * 160ms + .5s)}
+.slide.on .link::before{transform:none}
+.link::after{content:"";position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--blue);opacity:0;transition:opacity .3s ease;transition-delay:calc(var(--i,0) * 160ms + 1.3s)}
+.slide.on .link::after{opacity:1}
+.map-foot{margin-top:22px;font:600 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
+
+/* ---------- 3 · Metrics ---------- */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.metric{padding:30px 28px}
+.metric .n{font:700 64px/1 var(--f);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.metric .n em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.metric p{margin:14px 0 0;font-size:16px;line-height:1.45;color:var(--muted)}
+.metric .lbl{display:block;margin-bottom:22px}
+.bar{margin-top:20px;height:4px;border-radius:2px;background:var(--bg2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:2px;transition:width 1.2s var(--ease) .6s}
+
+/* ---------- 4 · Timeline ---------- */
+.slide.wide{grid-template-columns:1fr;align-content:center;gap:56px}
+.tl{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.tl::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line2)}
+.tl .fill{position:absolute;left:0;top:9px;height:2px;width:0;background:var(--grad);transition:width 1.8s var(--ease) .5s}
+.slide.on .tl .fill{width:62%}
+.step{position:relative;padding-top:42px}
+.step::before{content:"";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--line2)}
+.step.done::before{border-color:transparent;background:var(--grad);box-shadow:0 0 0 6px rgba(11,132,224,.12)}
+.step.now::before{border-color:var(--blue);box-shadow:0 0 0 6px rgba(11,132,224,.14),0 0 18px rgba(11,132,224,.5);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(11,132,224,.06),0 0 24px rgba(11,132,224,.55)}}
+.step .lbl{display:block;margin-bottom:12px}
+.step b{display:block;font:700 26px/1.15 var(--f);letter-spacing:-.02em}
+.step p{margin:10px 0 0;font-size:16px;line-height:1.45;color:var(--muted)}
+
+/* ---------- 5 · Ask ---------- */
+.ask{display:grid;gap:14px}
+.ask-row{display:grid;grid-template-columns:56px 1fr;gap:18px;align-items:center;padding:20px 24px}
+.ask-row .num{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font:600 15px/1 var(--mono);color:#fff;background:var(--grad);box-shadow:0 10px 24px -12px rgba(107,78,230,.8)}
+.ask-row b{display:block;font:700 22px/1.2 var(--f);letter-spacing:-.015em}
+.ask-row span{display:block;margin-top:6px;font-size:16px;color:var(--muted)}
+.cta{display:inline-flex;align-items:center;gap:12px;margin-top:40px;height:54px;padding:0 26px;border-radius:99px;border:0;background:var(--ink);color:#fff;font:600 17px/1 var(--f);box-shadow:0 16px 36px -18px rgba(11,27,43,.8)}
+.cta i{width:8px;height:8px;border-radius:50%;background:#5fe0c8;box-shadow:0 0 10px #5fe0c8}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .r{opacity:1;transform:none;filter:none}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header class="top">
+    <div class="brand"><i></i>northwind</div>
+    <div class="where"><b id="whereN">01</b> / <span id="whereT">The promise</span></div>
+    <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  </header>
+
+  <!-- 1 · PROMISE -->
+  <section class="slide" data-ch="Promise" data-t="The promise" style="grid-template-columns:1.2fr 1fr">
+    <div>
+      <p class="kicker r" style="--i:0"><b>01</b> / The promise</p>
+      <h1 class="r" style="--i:1">Move the platform.<br><span class="g">Keep the meaning.</span></h1>
+      <p class="sub r" style="--i:2">One governed migration path that carries your data, its structure and its rules across in a single, reversible step.</p>
+    </div>
+    <div class="core r" style="--i:2" aria-hidden="true">
+      <div class="ring c"></div><div class="ring b"></div><div class="ring a"></div><div class="orb"></div>
+      <div class="card-f panel" style="left:4%;top:12%"><i></i><i></i><i></i></div>
+      <div class="card-f panel" style="right:2%;top:4%;animation-delay:-3s"><i></i><i></i><i></i></div>
+      <div class="card-f panel" style="left:10%;bottom:6%;animation-delay:-5s"><i></i><i></i><i></i></div>
+      <div class="card-f panel" style="right:6%;bottom:12%;animation-delay:-1.5s"><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <!-- 2 · PARADOX -->
+  <section class="slide" data-ch="Paradox" data-t="The migration paradox">
+    <div>
+      <p class="kicker r" style="--i:0"><b>02</b> / The paradox</p>
+      <h2 class="r" style="--i:1">The data arrives.<br><span class="dim">The meaning</span> <span class="g">doesn&rsquo;t.</span></h2>
+      <p class="sub r" style="--i:2">Records copy cleanly, but the links between them are what the business actually runs on. We map every one.</p>
+    </div>
+    <div class="map panel r" style="--i:2">
+      <div class="map-head"><span class="lbl">Legacy</span><span class="lbl">Target</span></div>
+      <div class="map-row" style="--i:0"><div class="box src">Item + revision</div><div class="link"></div><div class="box dst">Item + revision</div></div>
+      <div class="map-row" style="--i:1"><div class="box src">Structure</div><div class="link"></div><div class="box dst">Structure</div></div>
+      <div class="map-row" style="--i:2"><div class="box src">Rules + effectivity</div><div class="link"></div><div class="box dst">Rules + effectivity</div></div>
+      <div class="map-row" style="--i:3"><div class="box src">Documents + data</div><div class="link"></div><div class="box dst">Documents + data</div></div>
+      <div class="map-foot">&#10003; Every relationship carried across</div>
+    </div>
+  </section>
+
+  <!-- 3 · PROOF -->
+  <section class="slide wide" data-ch="Proof" data-t="Proof">
+    <div>
+      <p class="kicker r" style="--i:0"><b>03</b> / Proof</p>
+      <h2 class="r" style="--i:1">Measured on the <span class="g">pilot.</span></h2>
+    </div>
+    <div class="metrics">
+      <div class="metric panel r" style="--i:2"><span class="lbl">Records migrated</span><div class="n"><em data-count="98.7">0</em>%</div><div class="bar"><i data-w="98.7"></i></div><p>first-pass, with no manual fix-ups.</p></div>
+      <div class="metric panel r" style="--i:3"><span class="lbl">Cutover window</span><div class="n"><em data-count="6">0</em> h</div><div class="bar"><i data-w="25"></i></div><p>down from a planned four-day freeze.</p></div>
+      <div class="metric panel r" style="--i:4"><span class="lbl">Rollback</span><div class="n"><em data-count="1">0</em> step</div><div class="bar"><i data-w="100"></i></div><p>to return to the source at any point.</p></div>
+    </div>
+  </section>
+
+  <!-- 4 · PLAN -->
+  <section class="slide wide" data-ch="Plan" data-t="The plan">
+    <div>
+      <p class="kicker r" style="--i:0"><b>04</b> / The plan</p>
+      <h2 class="r" style="--i:1">Four phases. <span class="g">One quarter.</span></h2>
+    </div>
+    <div class="tl r" style="--i:2">
+      <div class="fill"></div>
+      <div class="step done"><span class="lbl">Weeks 1&ndash;2</span><b>Assess</b><p>Profile the source and agree the target model.</p></div>
+      <div class="step done"><span class="lbl">Weeks 3&ndash;5</span><b>Map</b><p>Encode every rule and relationship once.</p></div>
+      <div class="step now"><span class="lbl">Weeks 6&ndash;9</span><b>Rehearse</b><p>Full dry runs until the numbers hold.</p></div>
+      <div class="step"><span class="lbl">Weeks 10&ndash;12</span><b>Cut over</b><p>One weekend, with rollback ready.</p></div>
+    </div>
+  </section>
+
+  <!-- 5 · ASK -->
+  <section class="slide" data-ch="Ask" data-t="The ask">
+    <div>
+      <p class="kicker r" style="--i:0"><b>05</b> / The ask</p>
+      <h2 class="r" style="--i:1">Approve the <span class="g">rehearsal.</span></h2>
+      <p class="sub r" style="--i:2">Three decisions today let us start the dry runs next Monday.</p>
+      <button class="cta r" style="--i:3"><i></i>Start the rehearsal</button>
+    </div>
+    <div class="ask">
+      <div class="ask-row panel r" style="--i:2"><div class="num">01</div><div><b>Confirm the target model</b><span>Signed off by the architecture board.</span></div></div>
+      <div class="ask-row panel r" style="--i:3"><div class="num">02</div><div><b>Release a rehearsal environment</b><span>A full copy of production data.</span></div></div>
+      <div class="ask-row panel r" style="--i:4"><div class="num">03</div><div><b>Name a business owner</b><span>One person to accept each dry run.</span></div></div>
+    </div>
+  </section>
+
+  <nav class="rail" aria-hidden="true" id="rail"></nav>
+
+  <footer class="foot">
+    <div class="dots" id="dots"></div>
+    <div class="hint">&larr; &rarr; or space to navigate</div>
+    <div class="nav">
+      <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <span class="count"><b id="cur">01</b> / <span id="tot">05</span></span>
+      <button id="next" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var slides = [].slice.call(document.querySelectorAll('.slide'));
+  var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur = 0;
+
+  function fit(){
+    var s = Math.min(innerWidth / 1600, innerHeight / 900);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  addEventListener('resize', fit); fit();
+
+  // Chapter rail + page dots
+  var rail = document.getElementById('rail'), dots = document.getElementById('dots');
+  slides.forEach(function(s, i){
+    if (i) rail.appendChild(document.createElement('hr'));
+    var c = document.createElement('span'); c.textContent = s.dataset.ch; rail.appendChild(c);
+    var d = document.createElement('button'); d.textContent = pad(i + 1); d.setAttribute('aria-label', 'Slide ' + (i + 1));
+    d.onclick = function(){ go(i); }; dots.appendChild(d);
+  });
+  var ul = document.createElement('i'); ul.className = 'ul'; rail.appendChild(ul);
+  var chapters = [].slice.call(rail.querySelectorAll('span'));
+  document.getElementById('tot').textContent = pad(slides.length);
+
+  function countUp(el){
+    var to = parseFloat(el.dataset.count), dec = (el.dataset.count.split('.')[1] || '').length;
+    if (RM) { el.textContent = to.toFixed(dec); return; }
+    var t0 = performance.now();
+    (function tick(t){
+      var k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (to * e).toFixed(dec);
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  function go(i){
+    cur = (i + slides.length) % slides.length;
+    slides.forEach(function(s, k){ s.classList.toggle('on', k === cur); });
+    var s = slides[cur];
+    s.querySelectorAll('[data-count]').forEach(countUp);
+    slides.forEach(function(o){ o.querySelectorAll('.bar i').forEach(function(b){ b.style.width = o === s ? b.dataset.w + '%' : '0'; }); });
+    chapters.forEach(function(c, k){ c.classList.toggle('on', k === cur); });
+    var a = chapters[cur]; ul.style.left = a.offsetLeft + 'px'; ul.style.width = a.offsetWidth + 'px';
+    [].forEach.call(dots.children, function(d, k){ d.setAttribute('aria-current', k === cur ? 'true' : 'false'); });
+    document.getElementById('cur').textContent = pad(cur + 1);
+    document.getElementById('whereN').textContent = pad(cur + 1);
+    document.getElementById('whereT').textContent = s.dataset.t;
+    if (location.hash !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
+  }
+
+  document.getElementById('prev').onclick = function(){ go(cur - 1); };
+  document.getElementById('next').onclick = function(){ go(cur + 1); };
+  addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    else if (/^[1-9]$/.test(e.key) && +e.key <= slides.length) go(+e.key - 1);
+  });
+  var start = parseInt(location.hash.slice(1), 10);
+  requestAnimationFrame(function(){ go(start >= 1 && start <= slides.length ? start - 1 : 0); });
+})();
+</script>
+</body>
+</html>
