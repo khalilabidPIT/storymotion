@@ -2473,25 +2473,51 @@ button.sm-nav-link:hover { color: #eaf6ff; background: rgba(40,183,255,0.08); bo
 .sm-deckstats-minutes { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ed-muted); font-size: 0.82rem; }
 .sm-deckstats-minutes .sm-field { width: 5.2rem; padding: 0.4rem 0.55rem; font-variant-numeric: tabular-nums; }
 .sm-deckstats-minutes .sm-field[aria-invalid="true"] { border-color: color-mix(in srgb, #ef4444 60%, var(--ed-border)); }
-.sm-deckstats-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: end; padding: 1.2rem 1.4rem; }
-.sm-deckstats-hero .sm-admin-group-title { margin-bottom: 0.4rem; }
-.sm-deckstats-hero-value { margin: 0; font-size: clamp(2.8rem, 6vw, 3.6rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; color: var(--ed-fg); }
-.sm-deckstats-hero-how { margin: 0.45rem 0 0.25rem; color: var(--ed-fg); font-size: 0.9rem; }
-.sm-deckstats-alltime { margin: 0; padding-left: 1.4rem; border-left: 1px solid var(--ed-border); min-width: 13rem; }
-.sm-deckstats-alltime dt { font-size: 0.72rem; color: var(--ed-muted); margin-bottom: 0.45rem; }
-.sm-deckstats-alltime dd { margin: 0; display: grid; gap: 0.2rem; font-size: 0.86rem; color: var(--ed-muted); }
-.sm-deckstats-alltime b { color: var(--ed-fg); font-size: 1.05rem; font-variant-numeric: tabular-nums; margin-right: 0.3rem; }
-@media (max-width: 720px) {
-  .sm-deckstats-hero { grid-template-columns: 1fr; }
-  .sm-deckstats-alltime { padding: 0.9rem 0 0; border-left: 0; border-top: 1px solid var(--ed-border); }
+/* Template colours: the Capgemini 2026 accents (cyan, coral, blue, yellow, lavender) with their
+   lightness moved into the band that reads on this panel; slot order keeps neighbours apart for
+   colour-blind readers. Same values as admin/deck-charts.ts. A colour always means one template. */
+.sm-deckstats {
+  --sm-c0: #01a9e1; --sm-c1: #ec705e; --sm-c2: #2a75ca; --sm-c3: #cc8e01; --sm-c4: #8278d0; --sm-cx: #64748b;
+  --sm-gap: color-mix(in srgb, var(--ed-panel) 88%, var(--ed-bg));
 }
+.sm-deckstats [data-slot="0"] { --c: var(--sm-c0); }
+.sm-deckstats [data-slot="1"] { --c: var(--sm-c1); }
+.sm-deckstats [data-slot="2"] { --c: var(--sm-c2); }
+.sm-deckstats [data-slot="3"] { --c: var(--sm-c3); }
+.sm-deckstats [data-slot="4"] { --c: var(--sm-c4); }
+.sm-deckstats [data-slot="x"] { --c: var(--sm-cx); }
+.sm-swatch { display: inline-block; flex: none; width: 0.7rem; height: 0.7rem; border-radius: 3px; background: var(--c, var(--ed-accent)); }
+.sm-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.76rem; color: var(--ed-fg); }
+.sm-legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+/* Headline figures, after the template's "big number over a rule" slide. */
+.sm-deckstats-hero { padding: 1.1rem 1.4rem 1rem; }
+.sm-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1.2rem 1.6rem; }
+.sm-kpi { display: flex; flex-direction: column; min-width: 0; }
+.sm-kpi-label { margin: 0; padding-bottom: 0.55rem; border-bottom: 3px solid var(--ed-accent); font-size: 0.9rem; font-weight: 600; color: var(--ed-fg); }
+.sm-kpi-value { margin: 0.5rem 0 0.15rem; font-size: clamp(2.5rem, 5vw, 3.3rem); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; color: var(--ed-fg); font-variant-numeric: tabular-nums; }
+.sm-kpi-note { margin: 0.3rem 0 0; font-size: 0.78rem; color: var(--ed-muted); }
+.sm-deckstats-alltime { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem; margin: 1.1rem 0 0; padding-top: 0.8rem; border-top: 1px solid var(--ed-border); font-size: 0.8rem; color: var(--ed-muted); }
+.sm-deckstats-alltime b { color: var(--ed-fg); font-size: 0.95rem; font-variant-numeric: tabular-nums; margin-right: 0.2rem; }
+.sm-deckstats-basis { margin-left: auto; font-size: 0.72rem; }
 .sm-deckstats-card { padding: 1rem 1.2rem; }
 .sm-deckstats-card .sm-log-scroll { margin: 0 -1.2rem -1rem; }
 .sm-deckstats .sm-log-num { text-align: right; }
-.sm-rank li { cursor: default; }
-.sm-deckstats-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 0.8rem; margin-top: 0.8rem; align-items: start; }
+/* The activity log drops its 4th column on small screens; these tables scroll sideways instead. */
+.sm-deckstats .sm-log th:nth-child(4), .sm-deckstats .sm-log td:nth-child(4) { display: table-cell; }
+.sm-deckstats-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 0.8rem; margin: 0.8rem 0; align-items: stretch; }
+.sm-deckstats-split > .sm-deckstats-card { display: flex; flex-direction: column; }
+.sm-deckstats-split .sm-donut, .sm-deckstats-split .sm-pair { flex: 1; }
+/* Six figure cards: one row of six, or two rows of three, never five and an orphan. */
+.sm-deckstats { container-type: inline-size; }
+.sm-deckstats .sm-admin-figures { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@container (max-width: 1000px) { .sm-deckstats .sm-admin-figures { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (max-width: 520px) { .sm-deckstats .sm-admin-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Slides per day, stacked by template. */
 .sm-cols { margin: 0; }
-.sm-cols-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.9rem; }
+.sm-cols-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; margin-bottom: 0.9rem; }
+.sm-cols-head .sm-btn { margin-left: auto; }
 .sm-cols-title { margin: 0 0 0.9rem; font-size: 0.95rem; font-weight: 600; color: var(--ed-fg); }
 .sm-cols-head .sm-cols-title { margin: 0; }
 .sm-cols-chart { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); grid-template-rows: 190px 1.7rem; }
@@ -2503,31 +2529,85 @@ button.sm-nav-link:hover { color: #eaf6ff; background: rgba(40,183,255,0.08); bo
 .sm-cols-grid:first-child { border-top-color: var(--ed-border); }
 .sm-cols-bars { position: absolute; inset: 0; display: flex; gap: 2px; align-items: flex-end; }
 .sm-cols-slot { position: relative; flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
-.sm-cols-bar { display: block; width: 100%; max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--ed-accent); }
-.sm-cols-slot.on .sm-cols-bar { background: color-mix(in srgb, var(--ed-accent) 70%, var(--ed-fg)); }
-.sm-cols-slot.on { background: color-mix(in srgb, var(--ed-accent) 6%, transparent); }
+.sm-cols-stack { display: flex; flex-direction: column-reverse; width: 100%; max-width: 24px; min-height: 2px; border-radius: 4px 4px 0 0; overflow: hidden; }
+.sm-cols-seg { display: block; flex: 1 1 0; min-height: 1px; background: var(--c, var(--ed-accent)); }
+.sm-cols-seg + .sm-cols-seg { border-bottom: 2px solid var(--sm-gap); }
+.sm-cols-slot.on .sm-cols-seg { background: color-mix(in srgb, var(--c, var(--ed-accent)) 78%, #fff); }
 .sm-cols-peak { position: absolute; left: 50%; transform: translate(-50%, -4px); font-size: 0.72rem; font-weight: 600; color: var(--ed-fg); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .sm-cols-tip {
   position: absolute; z-index: 2; transform: translate(-50%, -10px); pointer-events: none;
   display: flex; flex-direction: column; gap: 0.1rem; padding: 0.4rem 0.6rem; border-radius: 8px; white-space: nowrap;
   border: 1px solid var(--ed-border); background: var(--ed-panel); box-shadow: 0 6px 18px rgb(0 0 0 / 40%); font-size: 0.74rem; color: var(--ed-muted);
+  width: max-content; /* near the right edge the space left of the anchor is tiny: do not shrink to it */
 }
 .sm-cols-tip.start { transform: translate(-12%, -10px); }
 .sm-cols-tip.end { transform: translate(-88%, -10px); }
-.sm-cols-tip b { font-size: 0.92rem; color: var(--ed-fg); font-variant-numeric: tabular-nums; }
+.sm-cols-tip > b { font-size: 0.92rem; color: var(--ed-fg); font-variant-numeric: tabular-nums; }
+.sm-tip-mix { list-style: none; margin: 0.3rem 0 0; padding: 0.3rem 0 0; border-top: 1px solid var(--ed-border); display: grid; gap: 0.15rem; }
+.sm-tip-mix li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.45rem; color: var(--ed-fg); }
+.sm-tip-mix b { font-variant-numeric: tabular-nums; padding-left: 0.6rem; }
 .sm-cols-x { position: relative; grid-row: 2; grid-column: 2; }
 .sm-cols-x span { position: absolute; top: 0.45rem; transform: translateX(-50%); font-size: 0.7rem; color: var(--ed-muted); white-space: nowrap; }
 .sm-cols-table { max-height: 320px; }
-.sm-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
-.sm-rank li { display: grid; grid-template-columns: minmax(7rem, 40%) minmax(0, 1fr); align-items: center; gap: 0.9rem; }
-.sm-rank-name { min-width: 0; }
-.sm-rank-name .sm-log-strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sm-rank-track { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
-.sm-rank-bar { display: block; flex: none; height: 12px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--ed-accent); }
-.sm-rank li:hover .sm-rank-bar { background: color-mix(in srgb, var(--ed-accent) 70%, var(--ed-fg)); }
-.sm-rank li.other .sm-rank-bar { background: var(--ed-muted); }
-.sm-rank-value { font-size: 0.86rem; color: var(--ed-fg); font-variant-numeric: tabular-nums; }
-@media (forced-colors: active) { .sm-cols-bar, .sm-rank-bar { background: CanvasText; } }
+
+/* Share of decks by template: a donut with the total in the middle. */
+.sm-donut { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 1.6rem; }
+.sm-donut-ring { position: relative; flex: none; width: 180px; height: 180px; }
+.sm-donut-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sm-donut-seg { fill: none; stroke: var(--c, var(--ed-accent)); stroke-width: 22; transition: opacity 0.15s ease; }
+.sm-donut-seg.dim { opacity: 0.3; }
+.sm-donut-centre { position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+.sm-donut-centre b { font-size: 2rem; font-weight: 500; line-height: 1; color: var(--ed-fg); font-variant-numeric: tabular-nums; }
+.sm-donut-centre span { margin-top: 0.25rem; font-size: 0.72rem; color: var(--ed-muted); max-width: 6.5rem; }
+.sm-donut-legend { list-style: none; margin: 0; padding: 0; flex: 1 1 12rem; min-width: 0; display: grid; gap: 0.15rem; }
+.sm-donut-legend li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 2.6rem; align-items: center; gap: 0.55rem; padding: 0.3rem 0.45rem; border-radius: 6px; font-size: 0.84rem; color: var(--ed-fg); cursor: default; }
+.sm-donut-legend li.on { background: color-mix(in srgb, var(--c, var(--ed-accent)) 14%, transparent); }
+.sm-donut-legend li:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 1px; }
+.sm-donut-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-donut-legend b { font-variant-numeric: tabular-nums; }
+.sm-donut-pct { text-align: right; color: var(--ed-muted); font-variant-numeric: tabular-nums; }
+
+/* Decks per template, this period (solid) beside the one before (outlined), values on top. */
+.sm-pair { margin: 0; }
+.sm-pair-legend { margin-bottom: 0.4rem; }
+.sm-pair-legend .sm-swatch { --c: var(--ed-muted); }
+.sm-swatch-before { background: transparent; border: 1.5px solid var(--c); }
+.sm-pair-plot { display: flex; align-items: stretch; gap: 0.6rem; height: 100%; min-height: 210px; padding-top: 1.3rem; box-sizing: border-box; }
+.sm-pair { display: flex; flex-direction: column; }
+.sm-pair .sm-pair-plot { flex: 1; height: auto; }
+.sm-pair-group { flex: 1 1 0; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.sm-pair-bars { display: flex; align-items: flex-end; justify-content: center; gap: 2px; border-bottom: 1px solid var(--ed-border); }
+.sm-pair-bar { position: relative; flex: 0 1 22px; min-width: 6px; border-radius: 4px 4px 0 0; }
+.sm-pair-bar.now { background: var(--c, var(--ed-accent)); }
+.sm-pair-bar.before { background: color-mix(in srgb, var(--c, var(--ed-accent)) 16%, transparent); border: 1.5px solid var(--c, var(--ed-accent)); border-bottom: 0; }
+.sm-pair-bar.zero { border: 0; }
+.sm-pair-bar b { position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -3px); font-size: 0.7rem; font-weight: 600; color: var(--ed-fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sm-pair-bar.before b { font-weight: 400; color: var(--ed-muted); }
+.sm-pair-group:hover .sm-pair-bar.now { background: color-mix(in srgb, var(--c, var(--ed-accent)) 78%, #fff); }
+.sm-pair-name { height: 2.5em; margin-top: 0.4rem; font-size: 0.72rem; line-height: 1.25; color: var(--ed-fg); text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+
+/* People: figures over one thin bar split by template, after the template's labelled bars. */
+.sm-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
+.sm-people li { display: grid; grid-template-columns: minmax(9rem, 26%) minmax(0, 1fr); align-items: end; gap: 1.2rem; }
+.sm-people-who { min-width: 0; padding-bottom: 0.05rem; }
+.sm-people-who .sm-log-strong, .sm-people-who .sm-log-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-people-chart { display: grid; gap: 0.35rem; min-width: 0; }
+.sm-people-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.7rem; font-size: 0.8rem; color: var(--ed-muted); }
+.sm-people-head b { font-size: 0.95rem; font-weight: 600; color: var(--ed-fg); font-variant-numeric: tabular-nums; }
+.sm-people-bar { display: flex; height: 8px; min-width: 4px; border-radius: 0 4px 4px 0; overflow: hidden; }
+.sm-people-bar > span { display: block; flex: 1 1 0; min-width: 1px; background: var(--c, var(--ed-accent)); }
+.sm-people-bar > span + span { border-left: 2px solid var(--sm-gap); }
+@media (max-width: 640px) { .sm-people li { grid-template-columns: 1fr; gap: 0.3rem; } }
+
+/* High contrast: one system colour, with the gaps still splitting the parts. */
+@media (forced-colors: active) {
+  .sm-swatch, .sm-cols-seg, .sm-pair-bar.now, .sm-people-bar > span { background: CanvasText; forced-color-adjust: none; }
+  .sm-cols-seg + .sm-cols-seg { border-bottom-color: Canvas; }
+  .sm-people-bar > span + span { border-left-color: Canvas; }
+  .sm-pair-bar.before, .sm-swatch-before { background: Canvas; border-color: CanvasText; }
+  .sm-donut-seg { stroke: CanvasText; }
+  .sm-donut-seg.dim { opacity: 0.4; }
+}
 .sm-person-recent { list-style: none; margin: 0; padding: 0; }
 .sm-person-recent li { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.45rem 0; border-bottom: 1px solid color-mix(in srgb, var(--ed-border) 65%, transparent); }
 .sm-person-recent li > span:first-child { flex: 1; }

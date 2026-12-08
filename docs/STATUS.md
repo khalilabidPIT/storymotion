@@ -207,6 +207,18 @@ Scripts: `storyline:test`, `storyline:api` (sidecar, port 3019), `storyline:dev`
   generated deck's slides minus the original slides it kept. Read from the existing
   `deck_generated` usage events and `activity_calls` (no migration, no deck content).
   `GET /api/admin/deck-stats?days=&minutesPerSlide=` (admins only).
+  - **Template colours and chart forms** (same branch): the charts follow the Capgemini 2026
+    template's data slides 50–55: three big figures over a rule (time saved, slides, decks),
+    slides per day **stacked by template**, a **donut** of the share of decks by template with
+    the total in the middle, **paired columns** per template (this period solid, the one
+    before outlined, values on top) and **thin bars** per person split by template, each
+    with a legend, tooltips or a table view. Colour always means a template: the five used
+    most so far (all time, `store.admin.templateRanking()`) keep one colour each in every
+    chart and period; the rest are grey "Other templates". The hues are the template's
+    accents (cyan, coral, blue, yellow, lavender) with their lightness moved to read on the
+    dark panel, checked for colour-blind separation of neighbours (`admin/deck-charts.ts`).
+    The template's concentric-ring chart (slide 54) was left out: ring lengths are hard to
+    compare and the donut shows the same share.
 
 ## Known gaps / debts (honest)
 

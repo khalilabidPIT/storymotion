@@ -144,6 +144,19 @@ function createAdmin(db) {
     return { decks: Number(r.decks), slides: Math.max(0, Math.floor(Number(r.slides))), since: r.since || null };
   }
 
+  const templateUse = q(`
+    SELECT coalesce(nullif(CASE WHEN json_valid(u.detail) THEN json_extract(u.detail, '$.templateId') END, ''), d.template_id) AS tid,
+      count(*) AS n, min(u.at) AS first
+    FROM usage_events u LEFT JOIN decks d ON d.id = u.deck_id
+    WHERE u.type = 'deck_generated'
+    GROUP BY 1 HAVING tid IS NOT NULL
+    ORDER BY n DESC, first ASC, tid ASC`);
+
+  /** Template ids by generated decks so far, most used first (the Decks tab's colour order). */
+  function templateRanking() {
+    return templateUse.all().map((r) => String(r.tid));
+  }
+
   const templateLooks = q(`
     SELECT template_id, look, 0 AS draft, version FROM template_versions
     UNION ALL SELECT template_id, look, 1, 0 FROM template_drafts
@@ -306,7 +319,7 @@ function createAdmin(db) {
     return { decks, chosenBy, layouts };
   }
 
-  return { getPerson, countActiveAdmins, listPeople, eventTimes, deckRows, deckTotals, templateNames, generatedCount, recentActivity, listActions, peopleRefs, layoutUsage, ADMIN_ACTION_TYPES };
+  return { getPerson, countActiveAdmins, listPeople, eventTimes, deckRows, deckTotals, templateNames, templateRanking, generatedCount, recentActivity, listActions, peopleRefs, layoutUsage, ADMIN_ACTION_TYPES };
 }
 
 module.exports = { createAdmin, ADMIN_ACTION_TYPES };

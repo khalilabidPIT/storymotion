@@ -129,6 +129,7 @@ function adminRoutes({ store, auth, config }) {
           minutesPerSlide,
           templateName: (id) => builtin.get(id) || uploaded.get(id) || null,
           people: (ids) => store.admin.peopleRefs(ids),
+          colorOrder: store.admin.templateRanking(),
         });
         const total = store.admin.deckTotals();
         sendJson(res, 200, { ...current, ...result, allTime: { ...total, hoursSaved: deckStats.hoursFor(total.slides, minutesPerSlide) } });

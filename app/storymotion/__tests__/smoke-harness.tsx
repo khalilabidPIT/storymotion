@@ -303,12 +303,16 @@ export function renderAdminDeckStats(): string {
       figure("pptx_exports", 5, 2, [0, 1, 0, 2, 1, 0, 1]),
     ],
     templates: [
-      { id: "executive", name: "Executive", decks: 5, slides: 42 },
-      { id: "tpl-cap", name: "Capgemini Group", decks: 3, slides: 24 },
+      { id: "executive", name: "Executive", decks: 5, slides: 42, previousDecks: 3, slot: 0 },
+      { id: "tpl-cap", name: "Capgemini Group", decks: 3, slides: 24, previousDecks: 2, slot: 1 },
+    ],
+    series: [
+      { key: "t0", slot: 0, templateId: "executive", name: "Executive", slides: 42, daily: [0, 12, 0, 18, 0, 0, 12] },
+      { key: "t1", slot: 1, templateId: "tpl-cap", name: "Capgemini Group", slides: 24, daily: [0, 0, 0, 12, 6, 0, 6] },
     ],
     people: [
-      { id: "u-dana", displayName: "Dana Developer", email: "dana.user@storymotion.local", decks: 6, slides: 50, hoursSaved: 16.7 },
-      { id: "u-alex", displayName: "Alex Admin", email: "alex.admin@storymotion.local", decks: 2, slides: 16, hoursSaved: 5.3 },
+      { id: "u-dana", displayName: "Dana Developer", email: "dana.user@storymotion.local", decks: 6, slides: 50, hoursSaved: 16.7, byTemplate: [{ key: "t0", slot: 0, slides: 34 }, { key: "t1", slot: 1, slides: 16 }] },
+      { id: "u-alex", displayName: "Alex Admin", email: "alex.admin@storymotion.local", decks: 2, slides: 16, hoursSaved: 5.3, byTemplate: [{ key: "t0", slot: 0, slides: 8 }, { key: "t1", slot: 1, slides: 8 }] },
     ],
     allTime: { decks: 41, slides: 380, hoursSaved: 126.7, since: "2026-10-02T08:00:00.000Z" },
   };
@@ -319,6 +323,7 @@ export function renderAdminDeckStats(): string {
       figure(k, k === "slides_per_deck" || k === "generation_seconds" ? null : 0, null, k === "slides_per_deck" || k === "generation_seconds" ? zeros.map(() => null) : zeros),
     ),
     templates: [],
+    series: [],
     people: [],
     allTime: { decks: 0, slides: 0, hoursSaved: 0, since: null },
   };

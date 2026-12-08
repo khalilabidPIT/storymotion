@@ -24,8 +24,22 @@ export type DeckFigureKey =
   | "hours_saved" | "decks_generated" | "slides_generated" | "slides_per_deck" | "generation_seconds"
   | "people_generating" | "slides_kept" | "decks_imported" | "pptx_exports";
 export type DeckFigure = { key: DeckFigureKey; value: number | null; previous: number | null; daily: (number | null)[] };
-export type DeckTemplateRow = { id: string | null; name: string; decks: number; slides: number; other?: true };
-export type DeckPersonRow = { id: string; displayName: string; email: string | null; decks: number; slides: number; hoursSaved: number };
+/**
+ * `slot` is the template's colour (0–4), the same in every chart and period: the five templates
+ * most used so far each keep one; null for any other template, drawn in grey.
+ */
+export type DeckTemplateRow = { id: string | null; name: string; decks: number; slides: number; previousDecks: number; slot: number | null; other?: true };
+/** Slides generated per day for one colour group: a coloured template, or key "other" for the rest. */
+export type DeckSeries = { key: string; slot: number | null; templateId: string | null; name: string; slides: number; daily: number[] };
+export type DeckPersonRow = {
+  id: string;
+  displayName: string;
+  email: string | null;
+  decks: number;
+  slides: number;
+  hoursSaved: number;
+  byTemplate: { key: string; slot: number | null; slides: number }[];
+};
 export type DeckStats = {
   days: number;
   timeZone: string;
@@ -35,6 +49,7 @@ export type DeckStats = {
   minutesPerSlide: number;
   figures: DeckFigure[];
   templates: DeckTemplateRow[];
+  series: DeckSeries[];
   people: DeckPersonRow[];
   allTime: { decks: number; slides: number; hoursSaved: number; since: string | null };
 };

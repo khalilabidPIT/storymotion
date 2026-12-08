@@ -152,22 +152,34 @@ test("the back-office has a Decks tab between Overview and People", () => {
   assert.ok(html.indexOf(">Overview<") < html.indexOf(">Decks<") && html.indexOf(">Decks<") < html.indexOf(">People<"), "Decks tab missing or out of place");
 });
 
-test("the Decks tab leads with the time saved, then eight figures, the daily chart, templates and people", () => {
+test("the Decks tab leads with three big figures, then six more, the daily chart by template, the template charts and people", () => {
   const [full, empty] = runHarness("renderAdminDeckStats").split("<!--empty-->");
+  const kpis = [...full.matchAll(/class="sm-kpi" data-figure="([a-z_]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(kpis, ["hours_saved", "slides_generated", "decks_generated"], "headline figures");
   assert.ok(full.includes("≈ 22 h") && full.includes("66 slides generated × 20 min to make one slide by hand"), "time saved or its basis missing");
   assert.ok(full.includes("+12 h vs previous"), "time saved change missing");
   assert.ok(full.includes("<b>41</b> decks") && full.includes("≈ 127 h"), "all-time totals missing");
-  assert.equal((full.match(/data-figure="/g) || []).length, 9, "the time saved and eight figure cards");
+  assert.equal((full.match(/data-figure="/g) || []).length, 9, "three headline figures and six figure cards");
   assert.ok(full.includes("2 min 30 s") && full.includes("−15 s vs previous"), "generation time missing");
   assert.ok(full.includes("8.3") && full.includes("no previous data"), "average or missing previous");
+  // Daily columns, stacked by template colour, with a legend and the split in the summary.
   assert.equal((full.match(/class="sm-cols-slot/g) || []).length, 7, "one column per day");
-  assert.ok(full.includes('aria-label="Slides generated per day, 7 days: 66 in total'), "chart has no summary");
+  assert.equal((full.match(/class="sm-cols-seg" data-slot="/g) || []).length, 6, "one segment per template and day with slides");
+  assert.ok(full.includes('aria-label="Slides generated per day, 7 days: 66 in total') && full.includes("By template: Executive 42, Capgemini Group 24"), "chart has no summary");
+  assert.ok(/<ul class="sm-legend" aria-label="Templates"><li data-slot="0">.*?Executive<\/li><li data-slot="1">.*?Capgemini Group<\/li>/.test(full), "legend missing or out of order");
   assert.ok(full.includes("Show table"), "no table view");
-  assert.ok(full.includes("Capgemini Group") && full.includes("42 slides"), "template bars missing");
-  assert.ok(full.includes("Dana Developer") && full.includes("≈ 16.7 h"), "people table missing");
+  // Donut: two templates, 8 decks in the middle, shares that add up.
+  assert.equal((full.match(/class="sm-donut-seg/g) || []).length, 2, "one donut segment per template");
+  assert.ok(full.includes("<b>8</b><span>decks</span>") && full.includes("63%") && full.includes("37%"), "donut total or shares missing");
+  // This period beside the one before, per template.
+  assert.equal((full.match(/class="sm-pair-group"/g) || []).length, 2, "one pair of columns per template");
+  assert.ok(full.includes("Last 7 days</li>") && full.includes("The 7 days before") && full.includes("Executive: 5 now, 3 before"), "comparison missing");
+  // People: one bar each, split by template.
+  assert.equal((full.match(/class="sm-people-bar"/g) || []).length, 2, "one bar per person");
+  assert.ok(full.includes("Dana Developer") && full.includes("≈ 16.7 h") && full.includes("By template: Executive 34, Capgemini Group 16"), "people bars missing");
   assert.ok(full.includes('value="20"'), "minutes per slide not shown");
   assert.ok(empty.includes("Slides generated per day, 7 days: none"), "empty chart summary");
-  assert.equal((empty.match(/No decks were generated in this period/g) || []).length, 2, "empty templates and people");
+  assert.equal((empty.match(/No decks were generated in this period/g) || []).length, 3, "empty donut, comparison and people");
   assert.ok(empty.includes("≈ 0 h"), "empty time saved");
 });
 
