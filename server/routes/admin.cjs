@@ -8,6 +8,8 @@
 const { sendJson } = require("../router.cjs");
 const { createPeopleAdmin, AdminRefused, AdminInvalid, NotFound } = require("../admin/people.cjs");
 const stats = require("../admin/stats.cjs");
+const deckStats = require("../admin/deck-stats.cjs");
+const builtinTemplates = require("../../app/storymotion/builtin-templates.json").templates;
 const { toAdminAction, idsIn } = require("../admin/present.cjs");
 
 const { TEMPLATE_ACTIONS } = require("../store/migrations.cjs");
@@ -107,6 +109,29 @@ function adminRoutes({ store, auth, config }) {
         const rows = store.admin.eventTimes({ from: previous.start, to: current.end });
         const figures = stats.figures(current, previous, rows, { recordingSince: store.activity.recordingSince() });
         sendJson(res, 200, { ...current, figures });
+      },
+    },
+    {
+      // Decks tab: generated decks, slides, the estimated time saved, by template and by person.
+      method: "GET",
+      path: "/api/admin/deck-stats",
+      access: "admin",
+      handler({ res, url }) {
+        const days = parseDays(url);
+        if (days === null) return sendJson(res, 400, { error: "invalid_days" });
+        const minutesPerSlide = deckStats.parseMinutesPerSlide(url.searchParams.get("minutesPerSlide"));
+        if (minutesPerSlide === null) return sendJson(res, 400, { error: "invalid_minutes", message: "Minutes per slide must be a whole number from 1 to 240." });
+        const current = stats.window({ days, timeZone: config.timeZone, nowMs: config.now() });
+        const previous = stats.previousWindow(current);
+        const uploaded = store.admin.templateNames();
+        const builtin = new Map(builtinTemplates.map((t) => [t.id, t.name]));
+        const result = deckStats.deckStats(current, previous, store.admin.deckRows({ from: previous.start, to: current.end }), {
+          minutesPerSlide,
+          templateName: (id) => builtin.get(id) || uploaded.get(id) || null,
+          people: (ids) => store.admin.peopleRefs(ids),
+        });
+        const total = store.admin.deckTotals();
+        sendJson(res, 200, { ...current, ...result, allTime: { ...total, hoursSaved: deckStats.hoursFor(total.slides, minutesPerSlide) } });
       },
     },
     {

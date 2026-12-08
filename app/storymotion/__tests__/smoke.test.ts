@@ -147,6 +147,30 @@ test("the Overview shows 12 figure cards in three groups with sparklines (004-ad
   assert.ok(html.includes('aria-label="Sign-ins, 7 days: total'), "sparkline has no summary");
 });
 
+test("the back-office has a Decks tab between Overview and People", () => {
+  const html = runHarness("renderAdminConsole");
+  assert.ok(html.indexOf(">Overview<") < html.indexOf(">Decks<") && html.indexOf(">Decks<") < html.indexOf(">People<"), "Decks tab missing or out of place");
+});
+
+test("the Decks tab leads with the time saved, then eight figures, the daily chart, templates and people", () => {
+  const [full, empty] = runHarness("renderAdminDeckStats").split("<!--empty-->");
+  assert.ok(full.includes("≈ 22 h") && full.includes("66 slides generated × 20 min to make one slide by hand"), "time saved or its basis missing");
+  assert.ok(full.includes("+12 h vs previous"), "time saved change missing");
+  assert.ok(full.includes("<b>41</b> decks") && full.includes("≈ 127 h"), "all-time totals missing");
+  assert.equal((full.match(/data-figure="/g) || []).length, 9, "the time saved and eight figure cards");
+  assert.ok(full.includes("2 min 30 s") && full.includes("−15 s vs previous"), "generation time missing");
+  assert.ok(full.includes("8.3") && full.includes("no previous data"), "average or missing previous");
+  assert.equal((full.match(/class="sm-cols-slot/g) || []).length, 7, "one column per day");
+  assert.ok(full.includes('aria-label="Slides generated per day, 7 days: 66 in total'), "chart has no summary");
+  assert.ok(full.includes("Show table"), "no table view");
+  assert.ok(full.includes("Capgemini Group") && full.includes("42 slides"), "template bars missing");
+  assert.ok(full.includes("Dana Developer") && full.includes("≈ 16.7 h"), "people table missing");
+  assert.ok(full.includes('value="20"'), "minutes per slide not shown");
+  assert.ok(empty.includes("Slides generated per day, 7 days: none"), "empty chart summary");
+  assert.equal((empty.match(/No decks were generated in this period/g) || []).length, 2, "empty templates and people");
+  assert.ok(empty.includes("≈ 0 h"), "empty time saved");
+});
+
 test("a person's activity shows generations in the period and readable recent events (004-admin US3)", () => {
   const html = runHarness("renderPersonActivity");
   assert.ok(html.includes("Generated in the last 30 days") && html.includes(">4<"), "generated in period missing");

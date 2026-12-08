@@ -206,4 +206,4 @@ function cutover(w, recordingSince) {
   return w.end;
 }
 
-module.exports = { window, previousWindow, figures, cutover, FIGURE_KEYS, localMidnight };
+module.exports = { window, previousWindow, figures, cutover, FIGURE_KEYS, localMidnight, dayIndex };

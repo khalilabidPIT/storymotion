@@ -128,6 +128,7 @@ export function Overview({
                   <Sparkline
                     daily={f.daily}
                     dayStarts={data?.dayStarts}
+                    timeZone={data?.timeZone}
                     label={LABELS[key]}
                     format={key === "failure_rate" ? percent : (v) => v.toLocaleString()}
                   />

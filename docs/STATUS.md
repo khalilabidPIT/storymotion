@@ -195,6 +195,19 @@ Scripts: `storyline:test`, `storyline:api` (sidecar, port 3019), `storyline:dev`
   `activity_calls` (rows and ids kept) for the template AI calls. Template files are never
   purged.
 
+- **Decks tab** (branch `claude/deck-stats-dashboard`, 2026-12-08): a back-office tab on
+  what StoryMotion produced, over 7/30/90 days with the previous-period change. It leads
+  with the **estimated time saved** = slides generated × the minutes it takes to make one
+  slide by hand (an assumption the admin sets on the tab, 1–240, default 20, kept in the
+  browser; shown next to the figure), plus the all-time totals. Then eight figures with
+  sparklines (decks generated, slides generated, slides per deck, median time to generate
+  a deck, people generating, original slides kept, PowerPoints imported, PowerPoint
+  exports), slides per day (column chart with tooltips and a table view), decks by template
+  and the people who generated the most slides. "Slides generated" are the AI's: a
+  generated deck's slides minus the original slides it kept. Read from the existing
+  `deck_generated` usage events and `activity_calls` (no migration, no deck content).
+  `GET /api/admin/deck-stats?days=&minutesPerSlide=` (admins only).
+
 ## Known gaps / debts (honest)
 
 - **PowerPoint slides are not drawn as pictures** (005, research R3): a PowerPoint

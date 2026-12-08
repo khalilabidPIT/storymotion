@@ -25,6 +25,7 @@ import { AdminConsole } from "../admin/AdminConsole.tsx";
 import { People } from "../admin/People.tsx";
 import { ConfirmChange } from "../admin/PersonPanel.tsx";
 import { Overview } from "../admin/Overview.tsx";
+import { DeckStatsView } from "../admin/DeckStats.tsx";
 import { PersonActivity } from "../admin/PersonActivity.tsx";
 import { ActivityTrail } from "../admin/ActivityTrail.tsx";
 import { TemplatesList } from "../admin/templates/TemplatesList.tsx";
@@ -279,6 +280,50 @@ export function renderAdminOverview(): string {
       initial: { days: 7, timeZone: "Europe/Paris", start: dayStarts[0], end: "2026-11-12T23:00:00.000Z", dayStarts, figures: figures as any },
     }),
   );
+}
+
+/** The Decks tab over 7 days: time saved, eight figures, the daily chart, templates and people. */
+export function renderAdminDeckStats(): string {
+  const dayStarts = Array.from({ length: 7 }, (_, i) => new Date(Date.parse("2026-11-05T23:00:00Z") + i * 86400000).toISOString());
+  const slides = [0, 12, 0, 30, 6, 0, 18];
+  const decks = [0, 2, 0, 3, 1, 0, 2];
+  const figure = (key: string, value: number | null, previous: number | null, daily: (number | null)[]) => ({ key, value, previous, daily });
+  const base = { days: 7, timeZone: "Europe/Paris", start: dayStarts[0], end: "2026-11-12T23:00:00.000Z", dayStarts, minutesPerSlide: 20 };
+  const full = {
+    ...base,
+    figures: [
+      figure("hours_saved", 22, 10, slides.map((s) => (s * 20) / 60)),
+      figure("decks_generated", 8, 5, decks),
+      figure("slides_generated", 66, 30, slides),
+      figure("slides_per_deck", 8.3, 6, [null, 6, null, 10, 6, null, 9]),
+      figure("generation_seconds", 150, 165, [null, 140, null, 150, 160, null, 150]),
+      figure("people_generating", 3, 3, [0, 1, 0, 2, 1, 0, 1]),
+      figure("slides_kept", 4, 0, [0, 0, 0, 4, 0, 0, 0]),
+      figure("decks_imported", 2, null, [0, 0, 0, 2, 0, 0, 0]),
+      figure("pptx_exports", 5, 2, [0, 1, 0, 2, 1, 0, 1]),
+    ],
+    templates: [
+      { id: "executive", name: "Executive", decks: 5, slides: 42 },
+      { id: "tpl-cap", name: "Capgemini Group", decks: 3, slides: 24 },
+    ],
+    people: [
+      { id: "u-dana", displayName: "Dana Developer", email: "dana.user@storymotion.local", decks: 6, slides: 50, hoursSaved: 16.7 },
+      { id: "u-alex", displayName: "Alex Admin", email: "alex.admin@storymotion.local", decks: 2, slides: 16, hoursSaved: 5.3 },
+    ],
+    allTime: { decks: 41, slides: 380, hoursSaved: 126.7, since: "2026-10-02T08:00:00.000Z" },
+  };
+  const zeros = new Array(7).fill(0);
+  const empty = {
+    ...base,
+    figures: ["hours_saved", "decks_generated", "slides_generated", "slides_per_deck", "generation_seconds", "people_generating", "slides_kept", "decks_imported", "pptx_exports"].map((k) =>
+      figure(k, k === "slides_per_deck" || k === "generation_seconds" ? null : 0, null, k === "slides_per_deck" || k === "generation_seconds" ? zeros.map(() => null) : zeros),
+    ),
+    templates: [],
+    people: [],
+    allTime: { decks: 0, slides: 0, hoursSaved: 0, since: null },
+  };
+  const render = (initial: unknown) => renderToStaticMarkup(createElement(DeckStatsView, { onError: () => {}, days: 7, onDaysChange: () => {}, initial: initial as any }));
+  return render(full) + "<!--empty-->" + render(empty);
 }
 
 /** A person's activity section (004-admin US3). */

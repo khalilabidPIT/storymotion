@@ -19,6 +19,25 @@ export type FigureKey =
   | "sign_ins_refused" | "access_denied";
 export type Figure = { key: FigureKey; value: number | null; previous: number | null; daily: (number | null)[] };
 export type Stats = { days: number; timeZone: string; start: string; end: string; dayStarts: string[]; figures: Figure[] };
+/** Decks tab: generated decks, slides and the estimated time saved. */
+export type DeckFigureKey =
+  | "hours_saved" | "decks_generated" | "slides_generated" | "slides_per_deck" | "generation_seconds"
+  | "people_generating" | "slides_kept" | "decks_imported" | "pptx_exports";
+export type DeckFigure = { key: DeckFigureKey; value: number | null; previous: number | null; daily: (number | null)[] };
+export type DeckTemplateRow = { id: string | null; name: string; decks: number; slides: number; other?: true };
+export type DeckPersonRow = { id: string; displayName: string; email: string | null; decks: number; slides: number; hoursSaved: number };
+export type DeckStats = {
+  days: number;
+  timeZone: string;
+  start: string;
+  end: string;
+  dayStarts: string[];
+  minutesPerSlide: number;
+  figures: DeckFigure[];
+  templates: DeckTemplateRow[];
+  people: DeckPersonRow[];
+  allTime: { decks: number; slides: number; hoursSaved: number; since: string | null };
+};
 export type ActivityItem = { at: string; type: string; outcome: "ok" | "refused"; reason?: string };
 export type Labelled = { label: string };
 export type PersonAction = "disable" | "enable" | "promote" | "demote";
@@ -100,6 +119,7 @@ const qs = (params: Record<string, string | number | undefined | null>) => {
 
 export const adminApi = {
   stats: (days: number) => adminGet<Stats>(`/api/admin/stats${qs({ days })}`),
+  deckStats: (days: number, minutesPerSlide: number) => adminGet<DeckStats>(`/api/admin/deck-stats${qs({ days, minutesPerSlide })}`),
   people: (p: { q?: string; role?: string; status?: string; sort?: string; page?: number }) => adminGet<PeoplePage>(`/api/admin/people${qs(p)}`),
   person: (id: string, days?: number) => adminGet<PersonDetail>(`/api/admin/people/${encodeURIComponent(id)}${qs({ days })}`),
   setStatus: (id: string, status: PersonRow["status"], reason?: string) =>
