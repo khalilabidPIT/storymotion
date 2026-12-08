@@ -4,10 +4,11 @@ import { LogoMark, Wordmark } from "../Logo.tsx";
 import { UserMenu } from "../auth/UserMenu.tsx";
 import { AdminApiError, remember } from "./api.ts";
 
-export type AdminTab = "overview" | "people" | "templates" | "trail";
+export type AdminTab = "overview" | "decks" | "people" | "templates" | "trail";
 
 const TABS: { id: AdminTab; label: string }[] = [
   { id: "overview", label: "Overview" },
+  { id: "decks", label: "Decks" },
   { id: "people", label: "People" },
   { id: "templates", label: "Templates" },
   { id: "trail", label: "Activity trail" },
@@ -33,7 +34,7 @@ export function AdminConsole({
   const [tab, setTabState] = useState<AdminTab>(() => {
     if (initialTab) return initialTab;
     const saved = remember("sm-admin-tab");
-    return saved === "people" || saved === "templates" || saved === "trail" ? saved : "overview";
+    return saved === "decks" || saved === "people" || saved === "templates" || saved === "trail" ? saved : "overview";
   });
   const [trailTarget, setTrailTarget] = useState<string | null>(null);
   const setTab = (t: AdminTab) => {
@@ -73,7 +74,7 @@ export function AdminConsole({
           <div>
             <p className="sl-home-eyebrow"><span className="sl-home-pulse" aria-hidden /> ADMIN</p>
             <h1 className="sm-dash-title">Back-office</h1>
-            <p className="sm-dash-sub">How StoryMotion is used, who can use it, the templates people pick, and every change admins make.</p>
+            <p className="sm-dash-sub">How StoryMotion is used, what it produced, who can use it, the templates people pick, and every change admins make.</p>
           </div>
         </div>
 

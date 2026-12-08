@@ -99,6 +99,84 @@ function createAdmin(db) {
     };
   }
 
+  // Decks tab: the decks people generated. The join only reads the deck's template (for decks
+  // saved before 012 put it in the event); the deck id itself is never returned.
+  const generatedRows = q(`
+    SELECT u.at, u.user_id, CASE WHEN json_valid(u.detail) THEN u.detail END AS detail, d.template_id
+    FROM usage_events u LEFT JOIN decks d ON d.id = u.deck_id
+    WHERE u.type = 'deck_generated' AND u.at >= ? AND u.at < ? ORDER BY u.at`);
+  const importedRows = q("SELECT at, user_id FROM usage_events WHERE type = 'deck_imported' AND at >= ? AND at < ? ORDER BY at");
+  const deckCallRows = q("SELECT at, outcome, duration_ms FROM activity_calls WHERE kind = 'deck' AND at >= ? AND at < ? ORDER BY at");
+  const exportRows = q("SELECT at, export_mode FROM activity_calls WHERE kind = 'export' AND outcome = 'succeeded' AND at >= ? AND at < ? ORDER BY at");
+  const count = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0);
+
+  /**
+   * The rows behind the Decks tab, in [from, to): generated decks (slides, original slides kept,
+   * template, person), imported decks, deck generation calls (outcome, duration) and PowerPoint
+   * exports. Counts and times only: no title, content or deck id.
+   */
+  function deckRows({ from, to }) {
+    return {
+      generated: generatedRows.all(from, to).map((r) => {
+        let d = null;
+        try {
+          d = r.detail ? JSON.parse(r.detail) : null;
+        } catch {
+          d = null;
+        }
+        const templateId = (d && typeof d.templateId === "string" && d.templateId) || r.template_id || null;
+        return { at: r.at, userId: r.user_id, slideCount: count(d && d.slideCount), keptCount: count(d && d.keptCount), templateId };
+      }),
+      imported: importedRows.all(from, to).map((r) => ({ at: r.at, userId: r.user_id })),
+      deckCalls: deckCallRows.all(from, to).map((r) => ({ at: r.at, outcome: r.outcome, durationMs: Number(r.duration_ms) })),
+      exports: exportRows.all(from, to).map((r) => ({ at: r.at, mode: r.export_mode })),
+    };
+  }
+
+  const generatedTotals = q(`
+    SELECT count(*) AS decks, min(at) AS since,
+      coalesce(sum(CASE WHEN json_valid(detail) THEN max(0, coalesce(json_extract(detail, '$.slideCount'), 0) - coalesce(json_extract(detail, '$.keptCount'), 0)) ELSE 0 END), 0) AS slides
+    FROM usage_events WHERE type = 'deck_generated'`);
+
+  /** Every generated deck so far: { decks, slides (made by the AI), since (first one, or null) }. */
+  function deckTotals() {
+    const r = generatedTotals.get();
+    return { decks: Number(r.decks), slides: Math.max(0, Math.floor(Number(r.slides))), since: r.since || null };
+  }
+
+  const templateUse = q(`
+    SELECT coalesce(nullif(CASE WHEN json_valid(u.detail) THEN json_extract(u.detail, '$.templateId') END, ''), d.template_id) AS tid,
+      count(*) AS n, min(u.at) AS first
+    FROM usage_events u LEFT JOIN decks d ON d.id = u.deck_id
+    WHERE u.type = 'deck_generated'
+    GROUP BY 1 HAVING tid IS NOT NULL
+    ORDER BY n DESC, first ASC, tid ASC`);
+
+  /** Template ids by generated decks so far, most used first (the Decks tab's colour order). */
+  function templateRanking() {
+    return templateUse.all().map((r) => String(r.tid));
+  }
+
+  const templateLooks = q(`
+    SELECT template_id, look, 0 AS draft, version FROM template_versions
+    UNION ALL SELECT template_id, look, 1, 0 FROM template_drafts
+    ORDER BY template_id, draft DESC, version ASC`);
+
+  /** Uploaded templates: id → name (the latest published version's, else the draft's). */
+  function templateNames() {
+    const names = new Map();
+    for (const r of templateLooks.all()) {
+      let look = null;
+      try {
+        look = JSON.parse(r.look);
+      } catch {
+        continue;
+      }
+      if (look && typeof look.name === "string" && look.name.trim()) names.set(r.template_id, look.name.trim());
+    }
+    return names;
+  }
+
   const generatedCalls = q("SELECT count(*) AS n FROM activity_calls WHERE user_id = ? AND kind = 'deck' AND outcome = 'succeeded' AND at >= ? AND at < ?");
   const generatedLegacy = q("SELECT count(*) AS n FROM usage_events WHERE user_id = ? AND type = 'deck_generated' AND at >= ? AND at < ?");
 
@@ -241,7 +319,7 @@ function createAdmin(db) {
     return { decks, chosenBy, layouts };
   }
 
-  return { getPerson, countActiveAdmins, listPeople, eventTimes, generatedCount, recentActivity, listActions, peopleRefs, layoutUsage, ADMIN_ACTION_TYPES };
+  return { getPerson, countActiveAdmins, listPeople, eventTimes, deckRows, deckTotals, templateNames, templateRanking, generatedCount, recentActivity, listActions, peopleRefs, layoutUsage, ADMIN_ACTION_TYPES };
 }
 
 module.exports = { createAdmin, ADMIN_ACTION_TYPES };

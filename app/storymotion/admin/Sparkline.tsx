@@ -9,11 +9,14 @@
 export function Sparkline({
   daily,
   dayStarts,
+  timeZone,
   label,
   format = (v) => String(v),
 }: {
   daily: (number | null)[];
   dayStarts?: string[];
+  /** The zone the days are local to (the server's); the browser's when not given. */
+  timeZone?: string;
   label: string;
   format?: (v: number) => string;
 }) {
@@ -27,7 +30,7 @@ export function Sparkline({
   const total = values.reduce((s, v) => s + v, 0);
   const peakIndex = max > 0 ? daily.indexOf(max) : -1;
   const dayLabel = (i: number) =>
-    dayStarts?.[i] ? new Date(dayStarts[i]).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : `Day ${i + 1}`;
+    dayStarts?.[i] ? new Date(dayStarts[i]).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone }) : `Day ${i + 1}`;
   const summary = values.length
     ? `${label}, ${n} days: total ${format(total)}${max > 0 ? `, peak ${format(max)} on ${dayLabel(peakIndex)}` : ""}`
     : `${label}, ${n} days: no data`;
