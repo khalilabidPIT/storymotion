@@ -380,7 +380,7 @@ export function StoryMotionWizard({
                 className="sl-primary"
                 onClick={generate}
                 disabled={story.trim().length < 20}
-                title={`Premium animated ${getTemplate(templateId).name} deck via your local Claude; slides appear as they are ready`}
+                title={`Premium animated ${getTemplate(templateId).name} deck via your configured AI provider; slides appear as they are ready`}
               >
                 Generate deck
               </button>
@@ -389,7 +389,7 @@ export function StoryMotionWizard({
         )}
 
         <p className="sl-wizard-hint">
-          Powered by your local Claude. Slides appear in the editor one by one as they are ready.
+          Powered by your configured AI provider. Slides appear in the editor one by one as they are ready.
         </p>
       </div>
     </div>

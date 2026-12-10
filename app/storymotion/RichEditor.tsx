@@ -116,7 +116,7 @@ export function RichEditor({
   const [images, setImages] = useState<ChatImage[]>([]);
   const [dragging, setDragging] = useState(false);
   const imageInput = useRef<HTMLInputElement | null>(null);
-  /** The edit in flight, so the user can cancel it (the sidecar then stops Claude). */
+  /** The edit in flight, so the user can cancel it (the sidecar then stops its provider process). */
   const editRun = useRef<AbortController | null>(null);
 
   const cancelEdit = () => {
@@ -788,7 +788,7 @@ export function RichEditor({
               <div className="sl-rich-chat-transcript" ref={transcriptRef}>
                 {messages.length === 0 ? (
                   <div className="sl-rich-chat-empty">
-                    <p>Describe a change and the local Claude applies it to {scope === "all" ? "every slide" : "the slide you are viewing"}.</p>
+                    <p>Describe a change and your configured AI provider applies it to {scope === "all" ? "every slide" : "the slide you are viewing"}.</p>
                     <div className="sl-rich-chat-suggest">
                       {["Make the headline punchier", "Turn the points into three cards", "Add a diagram on the right", "Add a slide after this one about pricing"].map((s) => (
                         <button key={s} onClick={() => setInput(s)}>{s}</button>

@@ -14,8 +14,9 @@
  *       STORYMOTION_CLAUDE_CMD override CLI binary (default: "claude")
  *       STORYMOTION_CLAUDE_MODEL model for rich-deck calls (e.g. "sonnet")
  *       STORYMOTION_RICH_CONCURRENCY parallel slide generations (default 4, max 8)
- *       STORYMOTION_LLM      ollama | openai to use a free/self-hosted model instead of
- *                            Claude (STORYMOTION_LLM_URL / _MODEL / _VISION_MODEL … — see llm.cjs)
+ *       STORYMOTION_LLM      copilot | ollama | openai to use an alternate provider instead
+ *                            of Claude (provider settings are in server/llm.cjs)
+ *       STORYMOTION_COPILOT_CMD, _MODEL, _HOME customize the Copilot CLI (see llm.cjs)
  *       STORYMOTION_BROWSER  Chrome / Edge binary for PowerPoint export (auto-detected)
  *       … all settings are listed in .env.example
  *

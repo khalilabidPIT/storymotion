@@ -127,7 +127,7 @@ export function uploadBody(json: unknown, file: Blob): Blob {
 /**
  * Generate a rich deck slide by slide. Calls `onEvent` for every streamed event
  * (plan, each finished slide, errors, done) and resolves when the stream ends.
- * Aborting `signal` cancels the run; the sidecar then stops its Claude processes.
+ * Aborting `signal` cancels the run; the sidecar then stops its provider process.
  */
 export async function streamRichDeck(
   req: RichRequest,

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import { EventEmitter } from "node:events";
+import { PassThrough } from "node:stream";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -75,6 +79,118 @@ test("openai: SSE stream, bearer key and image_url data URIs", async () => {
   } finally {
     srv.close();
   }
+});
+
+test("copilot: uses isolated sessions with no tools and passes image blobs", async () => {
+  const llm = loadLlm({ STORYMOTION_LLM: "copilot" });
+  assert.equal(llm.enabled(), true);
+  let command = "";
+  let args: string[] = [];
+  let options: any;
+  const runner = llm.createCopilotRunner((cmd: string, argv: string[], opts: unknown) => {
+    command = cmd;
+    args = argv;
+    options = opts;
+    const child: any = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stderr = new PassThrough();
+    child.exitCode = null;
+    child.pid = 123;
+    child.kill = () => {};
+    const attachment = argv[argv.indexOf("--attachment") + 1];
+    assert.deepEqual(fs.readFileSync(attachment), Buffer.from("AAAA", "base64"));
+    process.nextTick(() => {
+      child.stdout.end("Copilot answer\n");
+      child.exitCode = 0;
+      child.emit("close", 0);
+    });
+    return child;
+  }, (name: string) => ({
+    COPILOT_CMD: "copilot",
+    COPILOT_HOME: "copilot-home",
+    COPILOT_MODEL: "test-model",
+  } as Record<string, string>)[name]);
+  assert.equal(
+    await runner("make a slide", { images: [{ mediaType: "image/png", data: "AAAA" }] }),
+    "Copilot answer",
+  );
+  const launchArgs = process.platform === "win32" && command === process.execPath ? args.slice(1) : args;
+  assert.ok(command === "copilot" || command === process.execPath);
+  assert.equal(launchArgs[0], "--prompt");
+  assert.equal(launchArgs[1], "make a slide");
+  assert.ok(launchArgs.includes("--available-tools=__storymotion_no_tools__"));
+  assert.ok(launchArgs.includes("--disable-builtin-mcps"));
+  assert.equal(options.env.COPILOT_HOME, "copilot-home");
+  assert.ok(options.cwd.startsWith(os.tmpdir()));
+  assert.equal(fs.existsSync(args[args.indexOf("--attachment") + 1]), false, "temporary image is removed");
+});
+
+test("copilot: launches the npm command shim through Node on Windows", () => {
+  const llm = loadLlm({ STORYMOTION_LLM: "copilot" });
+  const winPath = require("node:path").win32;
+  const shim = winPath.join("C:\\tools", "copilot.cmd");
+  const loader = winPath.join("C:\\tools", "node_modules", "@github", "copilot", "npm-loader.js");
+  const files = new Set([shim, loader]);
+  assert.deepEqual(
+    llm.resolveCopilotLaunch("copilot", ["--prompt", "test"], {
+      platform: "win32",
+      pathValue: "C:\\tools",
+      nodePath: "C:\\node.exe",
+      exists: (file: string) => files.has(file),
+    }),
+    ["C:\\node.exe", [loader, "--prompt", "test"]],
+  );
+});
+
+test("copilot: aborts in-flight generation when its signal is cancelled", async () => {
+  const llm = loadLlm({ STORYMOTION_LLM: "copilot" });
+  let aborted = false;
+  const runner = llm.createCopilotRunner((command: string) => {
+    if (command === "taskkill") {
+      const killer = new EventEmitter();
+      process.nextTick(() => killer.emit("close", 0));
+      return killer;
+    }
+    const child: any = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stderr = new PassThrough();
+    child.exitCode = null;
+    child.pid = 123;
+    child.kill = () => { aborted = true; };
+    return child;
+  }, () => "copilot");
+  const controller = new AbortController();
+  const request = runner("make a slide", { signal: controller.signal });
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  controller.abort();
+  await assert.rejects(request, (error: Error) => error.name === "AbortError");
+  assert.equal(aborted, process.platform !== "win32");
+});
+
+test("copilot: moves large prompts into a temporary Word attachment", async () => {
+  const llm = loadLlm({ STORYMOTION_LLM: "copilot" });
+  const prompt = "Long prompt ".repeat(2500);
+  let attachedText = "";
+  const runner = llm.createCopilotRunner((_command: string, args: string[]) => {
+    const attachment = args[args.indexOf("--attachment") + 1];
+    const zip = new (require("adm-zip"))(fs.readFileSync(attachment));
+    attachedText = zip.readAsText("word/document.xml");
+    const child: any = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stderr = new PassThrough();
+    child.exitCode = null;
+    child.pid = 123;
+    child.kill = () => {};
+    process.nextTick(() => {
+      child.stdout.end("Copilot answer");
+      child.exitCode = 0;
+      child.emit("close", 0);
+    });
+    return child;
+  }, () => "copilot");
+  assert.equal(await runner(prompt), "Copilot answer");
+  assert.match(attachedText, /Long prompt/);
+  assert.ok(attachedText.includes("Long prompt ".repeat(100)));
 });
 
 test("errors: HTTP failure, missing model, abort", async () => {

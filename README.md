@@ -16,8 +16,9 @@ code name was "storyline"; it was renamed to StoryMotion on 2026-11-11 (old
 npm install --include=dev   # --include=dev matters: this machine sets NODE_ENV=production
 ```
 
-Requires Node >= 22.13 (the API uses the built-in `node:sqlite`; with nvm: `nvm use 24.13.0`)
-and, for AI features, the `claude` CLI logged in.
+Requires Node >= 22.13 (the API uses the built-in `node:sqlite`; with nvm: `nvm use 24.13.0`).
+AI generation uses the Claude CLI by default; Copilot can be selected with the locally
+installed and authenticated Copilot CLI (see `app/storymotion/README.md`).
 
 ## Run
 

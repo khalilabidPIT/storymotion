@@ -2,7 +2,7 @@
 
 StoryMotion turns a story or an old PowerPoint into a **rich, AI-designed, animated
 deck**: an employee picks a template, tells their story (or uploads a .pptx), and
-the local Claude designs the slides, one by one, while they watch. They fine-tune
+the configured AI provider designs the slides, one by one, while they watch. They fine-tune
 with an AI chat, inline text edits and a Brand panel, then present or export a
 single HTML file — without touching code.
 
@@ -28,7 +28,7 @@ single HTML file — without touching code.
 2. **Import a PowerPoint** — pick a template first, then upload a .pptx; each source
    slide is rebuilt as a rich animated slide (same message, facts and order). The
    sidecar reads each slide's title, text, speaker notes and native connectors, and
-   sends its content pictures (diagrams, screenshots) to Claude as images, so a
+   sends its content pictures (diagrams, screenshots) to the configured AI provider as images, so a
    figure is redrawn as an animated SVG instead of being lost. Screenshots and
    dashboards whose detail matters are kept as the original picture instead
    (<img data-ipx-asset>, filled in by the deck and embedded on export). Repeated
@@ -40,7 +40,7 @@ single HTML file — without touching code.
    pdf.js (`rich/pdfSource.ts`, loaded on demand; text grouping in `rich/pdfText.ts`). A
    deck saved as PDF (mostly landscape pages) is rebuilt page by page like a PowerPoint:
    each page's text blocks with their position and size, verbatim, plus a render of the
-   page sent to Claude as a reference image only (boxes, arrows, charts, text in
+   page sent to the configured AI provider as a reference image only (boxes, arrows, charts, text in
    pictures; never placed on the slide). A document (portrait pages) is sent as text and
    outlined into a 6–15 slide deck like a story. Repeated headers / footers, page
    numbers and logos are dropped. In a PDF deck, each picture on a page (found from the
@@ -59,7 +59,7 @@ single HTML file — without touching code.
    - **Stage** (centre): the live deck. Slides appear as soon as each is generated
      while the rest keep generating in the background. **✎ Edit text** makes the
      current slide's text editable in place.
-   - **AI chat / Brand** (right): ask the local Claude to change *this slide* or *all
+   - **AI chat / Brand** (right): ask the configured AI provider to change *this slide* or *all
      slides* (it can also add slides; every edit can be undone; paste, drop or 📎-attach up
      to 4 screenshots to show what to change — e.g. a slide with red marks), or rebrand live —
      palette presets (incl. Capgemini), custom colours, font, logo. On an imported
@@ -102,7 +102,7 @@ The AI never writes the whole deck file. The browser owns the stage
 (template + Brand overrides), a themed component vocabulary, reveal / count-up hooks,
 and the runtime that mounts slide fragments. The sidecar (`server/rich-deck.cjs`)
 outlines a story with one quick call (a PowerPoint needs none), then generates each
-slide's HTML fragment with its own tool-less `claude -p` call, several in parallel,
+slide's HTML fragment with its own tool-less model call, several in parallel,
 streaming each as it finishes (NDJSON). The same runtime powers the live preview
 (updates arrive over `postMessage`, so the slide being viewed never reloads) and the
 exported file, so what you see is what you export.
@@ -126,17 +126,25 @@ app/storymotion/
                        sync.ts (autosave rules), useDeckSync.ts, MyPresentations,
                        DeckActions, RecentlyDeleted, HistoryPanel, SaveStatus
   __tests__/           node --test (rich deck, templates, interview, render smoke)
-server/storymotion-api.cjs   AI sidecar (routes) -> local `claude` CLI
+server/storymotion-api.cjs   AI sidecar (routes) -> configured AI provider
 server/rich-deck.cjs       outline, per-slide generation, streaming, slide edits
 ```
 
 Tune with `STORYMOTION_RICH_CONCURRENCY` (default 4, max 8) and
 `STORYMOTION_CLAUDE_MODEL` (e.g. `sonnet` for faster, slightly less polished slides).
 
-### Free / self-hosted model instead of Claude
+### Alternative AI providers
 
 Set `STORYMOTION_LLM` before starting the sidecar (`server/llm.cjs`); unset keeps the
-`claude` CLI. Example with Ollama (laptop or VPS, nothing leaves the machine):
+Claude CLI as the default. To use GitHub Copilot, authenticate the local Copilot CLI,
+then set `STORYMOTION_LLM=copilot`. The sidecar invokes `STORYMOTION_COPILOT_CMD`
+(default `copilot`) with the local profile in `STORYMOTION_COPILOT_HOME` (default
+`~/.copilot`), selects `auto` by default (`STORYMOTION_COPILOT_MODEL` overrides it),
+disables agent tools and built-in MCPs, and attaches imported pictures directly.
+Long prompts are passed as temporary Word documents to stay within Windows' command-line
+length limit; temporary files are removed after the request.
+
+Example with Ollama (laptop or VPS, nothing leaves the machine):
 
 ```
 ollama pull qwen3-coder:30b && ollama pull qwen2.5vl:7b
